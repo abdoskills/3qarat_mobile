@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   description: "Month-by-month sales summary ready to print or save as PDF.",
 };
 
+export const dynamic = "force-dynamic";
+
 const currency = new Intl.NumberFormat("en-EG", {
   style: "currency",
   currency: "EGP",

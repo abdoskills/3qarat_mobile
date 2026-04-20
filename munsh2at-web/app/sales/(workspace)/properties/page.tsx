@@ -9,6 +9,8 @@ export const metadata: Metadata = {
   description: "Sales inventory sheet inside the workspace.",
 };
 
+export const dynamic = "force-dynamic";
+
 function formatDate(value: string | null) {
   if (!value) {
     return "Not tracked";

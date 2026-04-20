@@ -9,6 +9,8 @@ export const metadata: Metadata = {
   description: "Recent apartment opens, inquiry starts, and submitted interest.",
 };
 
+export const dynamic = "force-dynamic";
+
 function formatDate(value: string | null) {
   if (!value) {
     return "Not tracked";

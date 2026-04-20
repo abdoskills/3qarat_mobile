@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   description: "Notebook-style sales workspace with grouped deal tables and inquiry visibility.",
 };
 
+export const dynamic = "force-dynamic";
 export const revalidate = REVALIDATE_SECONDS;
 
 const currency = new Intl.NumberFormat("en-EG", {
