@@ -23,9 +23,9 @@ class PropertySoldNotification extends Notification
     {
         $propertyTitle = $this->lead->property?->title ?? 'a property';
         $salesName = $this->lead->assignedSales?->name ?? 'a sales agent';
-        $saleAmount = $this->lead->sale_amount !== null ? number_format((float) $this->lead->sale_amount, 2) . ' EGP' : 'not recorded';
-        $commissionRate = $this->lead->commission_rate !== null ? number_format((float) $this->lead->commission_rate, 2) . '%' : 'not recorded';
-        $commissionValue = $this->lead->commission_value !== null ? number_format((float) $this->lead->commission_value, 2) . ' EGP' : 'not recorded';
+        $saleAmount = $this->lead->sale_amount !== null ? number_format((float) $this->lead->sale_amount, 2).' EGP' : 'not recorded';
+        $commissionRate = $this->lead->commission_rate !== null ? number_format((float) $this->lead->commission_rate, 2).'%' : 'not recorded';
+        $commissionValue = $this->lead->commission_value !== null ? number_format((float) $this->lead->commission_value, 2).' EGP' : 'not recorded';
 
         return FilamentNotification::make()
             ->title('Property marked as sold')

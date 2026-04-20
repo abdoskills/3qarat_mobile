@@ -46,12 +46,12 @@ class PropertyApiPerformanceTest extends TestCase
             ->assertJsonPath('0.title', 'Cache Test Property');
 
         $this->assertNotNull(Cache::get('api.properties.index'));
-        $this->assertNull(Cache::get('api.properties.show.' . $property->id));
+        $this->assertNull(Cache::get('api.properties.show.'.$property->id));
 
         $property->update(['title' => 'Updated Cache Test Property']);
 
         $this->assertNull(Cache::get('api.properties.index'));
-        $this->assertNull(Cache::get('api.properties.show.' . $property->id));
+        $this->assertNull(Cache::get('api.properties.show.'.$property->id));
 
         $this->getJson('/api/properties')
             ->assertOk()
@@ -77,17 +77,17 @@ class PropertyApiPerformanceTest extends TestCase
             'sales_id' => $sales->id,
         ]);
 
-        $this->getJson('/api/properties/' . $property->id)
+        $this->getJson('/api/properties/'.$property->id)
             ->assertOk()
             ->assertJsonPath('sales_contact.name', 'First Sales');
 
-        $this->assertNotNull(Cache::get('api.properties.show.' . $property->id));
+        $this->assertNotNull(Cache::get('api.properties.show.'.$property->id));
 
         $sales->update(['name' => 'Updated Sales']);
 
-        $this->assertNull(Cache::get('api.properties.show.' . $property->id));
+        $this->assertNull(Cache::get('api.properties.show.'.$property->id));
 
-        $this->getJson('/api/properties/' . $property->id)
+        $this->getJson('/api/properties/'.$property->id)
             ->assertOk()
             ->assertJsonPath('sales_contact.name', 'Updated Sales');
     }

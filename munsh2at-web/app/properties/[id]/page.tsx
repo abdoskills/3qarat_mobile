@@ -6,6 +6,7 @@ import { demoProperties } from "@/lib/demo-data";
 import { getProperty, REVALIDATE_SECONDS } from "@/lib/api";
 
 import LeadForm from "./LeadForm";
+import { PropertyActivityTracker } from "@/components/sales/PropertyActivityTracker";
 
 export const revalidate = REVALIDATE_SECONDS;
 
@@ -24,6 +25,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ id: s
 
   return (
     <main className="pb-20 pt-10">
+      <PropertyActivityTracker eventType="property_viewed" propertyId={property.id} meta={{ source: "property-page" }} />
       <section className="shell">
         <div className="mb-8 flex flex-wrap items-center gap-2 text-sm text-muted">
           <Link href="/" className="hover:text-foreground">Home</Link>

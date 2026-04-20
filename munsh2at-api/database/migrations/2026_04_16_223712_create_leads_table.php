@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('client_name');
             $table->string('client_phone');
             $table->foreignId('property_id')->constrained('properties')->cascadeOnDelete();
-            $table->unsignedBigInteger('assigned_to')->nullable(); 
+            $table->unsignedBigInteger('assigned_to')->nullable();
             $table->string('status')->default('new');
             $table->timestamps();
         });

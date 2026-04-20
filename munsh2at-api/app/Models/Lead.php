@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-
 use App\Notifications\PropertySoldNotification;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,8 +11,11 @@ use Illuminate\Validation\ValidationException;
 class Lead extends Model
 {
     public const STATUS_NEW = 'new';
+
     public const STATUS_IN_PROGRESS = 'in_progress';
+
     public const STATUS_SOLD = 'sold';
+
     public const STATUS_LOST = 'lost';
 
     protected const ALLOWED_STATUS_TRANSITIONS = [

@@ -3,6 +3,8 @@ import Link from "next/link";
 const navItems = [
   { href: "/", label: "Home" },
   { href: "/properties", label: "Properties" },
+  { href: "/sales", label: "Sales" },
+  { href: "/admin", label: "Admin" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
@@ -30,8 +32,11 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <Link href="/properties" className="button-secondary hidden md:inline-flex">
-            Browse Listings
+          <Link href="/admin" className="button-secondary hidden md:inline-flex">
+            Admin Dashboard
+          </Link>
+          <Link href="/sales" className="button-secondary hidden md:inline-flex">
+            Sales Dashboard
           </Link>
           <Link href="/contact" className="button-primary">
             Speak to Sales

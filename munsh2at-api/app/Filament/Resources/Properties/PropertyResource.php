@@ -10,11 +10,11 @@ use App\Filament\Resources\Properties\Tables\PropertiesTable;
 use App\Models\Property;
 use App\Models\User;
 use BackedEnum;
-use Illuminate\Database\Eloquent\Builder;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class PropertyResource extends Resource
 {

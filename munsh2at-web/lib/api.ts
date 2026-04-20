@@ -1,24 +1,45 @@
-import { Property, LeadResponse } from "@/types/api";
+import { AdminUser, LeadResponse, Property, SalesDashboardResponse, SalesMonthlySummaryResponse } from "@/types/api";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") ?? "http://127.0.0.1:8000";
-const READ_REQUEST_TIMEOUT_MS = 2500;
-const WRITE_REQUEST_TIMEOUT_MS = 8000;
+const READ_REQUEST_TIMEOUT_MS = 10000;
+const WRITE_REQUEST_TIMEOUT_MS = 20000;
+const ADMIN_WRITE_REQUEST_TIMEOUT_MS = 0;
 const REVALIDATE_SECONDS = 300;
 
 async function fetchWithTimeout(
   input: string,
   init: RequestInit,
-  timeoutMs: number,
+  timeoutMs?: number,
 ) {
+  if (!timeoutMs || timeoutMs <= 0) {
+    return fetch(input, init);
+  }
+
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  let didTimeout = false;
+  const timeout = setTimeout(() => {
+    didTimeout = true;
+    controller.abort();
+  }, timeoutMs);
 
   try {
     return await fetch(input, {
       ...init,
       signal: controller.signal,
     });
+  } catch (error) {
+    if (
+      didTimeout ||
+      (error instanceof Error && (
+        error.name === "AbortError" ||
+        error.message.includes("aborted")
+      ))
+    ) {
+      throw new Error("The request took too long and was stopped. Please try again.");
+    }
+
+    throw error;
   } finally {
     clearTimeout(timeout);
   }
@@ -62,7 +83,7 @@ export async function createLead(payload: {
   client_note?: string;
   property_id: number;
 }): Promise<{ message: string; lead: LeadResponse }> {
-  const response = await fetchWithTimeout(`${API_BASE_URL}/api/leads`, {
+  const response = await fetchWithTimeout(`/api/leads`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -77,6 +98,218 @@ export async function createLead(payload: {
   }
 
   return body;
+}
+
+export async function getSalesDashboard(authToken?: string): Promise<SalesDashboardResponse> {
+  if (!authToken) {
+    throw new Error("Missing sales auth token.");
+  }
+
+  const response = await fetchWithTimeout(`${API_BASE_URL}/api/sales-dashboard`, {
+    cache: "no-store",
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${authToken}`,
+    },
+  });
+
+  const rawBody = await response.text();
+  let body: Record<string, unknown> | null = null;
+
+  try {
+    body = rawBody ? JSON.parse(rawBody) as Record<string, unknown> : null;
+  } catch {
+    body = null;
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      (typeof body?.message === "string" && body.message) ||
+      rawBody ||
+      `Failed to load sales dashboard (HTTP ${response.status}).`,
+    );
+  }
+
+  return body as SalesDashboardResponse;
+}
+
+export async function getSalesMonthlySummary(authToken: string | undefined, month: string): Promise<SalesMonthlySummaryResponse> {
+  if (!authToken) {
+    throw new Error("Missing sales auth token.");
+  }
+
+  const response = await fetchWithTimeout(`${API_BASE_URL}/api/sales-monthly-summary?month=${encodeURIComponent(month)}`, {
+    cache: "no-store",
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${authToken}`,
+    },
+  });
+
+  const rawBody = await response.text();
+  let body: Record<string, unknown> | null = null;
+
+  try {
+    body = rawBody ? JSON.parse(rawBody) as Record<string, unknown> : null;
+  } catch {
+    body = null;
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      (typeof body?.message === "string" && body.message) ||
+      rawBody ||
+      `Failed to load monthly sales summary (HTTP ${response.status}).`,
+    );
+  }
+
+  return body as SalesMonthlySummaryResponse;
+}
+
+export async function trackSalesActivity(payload: {
+  property_id: number;
+  event_type: "property_viewed" | "inquiry_opened" | "inquiry_submitted" | "property_link_visited";
+  visitor_name?: string;
+  visitor_phone?: string;
+  meta?: Record<string, string | number | boolean | null>;
+}): Promise<void> {
+  const response = await fetchWithTimeout(`/api/sales-activity`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  }, WRITE_REQUEST_TIMEOUT_MS);
+
+  const body = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(body?.message || body?.errors?.property_id?.[0] || "Failed to track activity.");
+  }
+}
+
+export async function createSalesProperty(payload: {
+  title: string;
+  price: number;
+  location?: string;
+  area?: string;
+  bedrooms?: number;
+  bathrooms?: number;
+  garage?: number;
+  description?: string;
+  image_urls?: string[];
+}): Promise<{ message: string }> {
+  const response = await fetchWithTimeout(`/api/sales/properties`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  }, WRITE_REQUEST_TIMEOUT_MS);
+
+  const body = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(body?.message || "Failed to add apartment.");
+  }
+
+  return body as { message: string };
+}
+
+export async function uploadSalesPropertyImages(files: File[]): Promise<string[]> {
+  const formData = new FormData();
+
+  files.forEach((file) => {
+    formData.append("images[]", file);
+  });
+
+  const response = await fetchWithTimeout("/api/sales/property-images", {
+    method: "POST",
+    body: formData,
+  }, WRITE_REQUEST_TIMEOUT_MS);
+
+  const body = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(body?.message || body?.errors?.images?.[0] || body?.errors?.["images.0"]?.[0] || "Failed to upload images.");
+  }
+
+  return Array.isArray(body?.image_urls) ? body.image_urls : [];
+}
+
+export async function getAdminUsers(authToken?: string): Promise<AdminUser[]> {
+  if (!authToken) {
+    throw new Error("Missing admin auth token.");
+  }
+
+  const response = await fetchWithTimeout(`${API_BASE_URL}/api/admin-users`, {
+    cache: "no-store",
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${authToken}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to load admin users.");
+  }
+
+  const body = await response.json();
+
+  return Array.isArray(body?.users) ? body.users : [];
+}
+
+export async function createAdminUser(payload: {
+  name: string;
+  email: string;
+  phone?: string;
+  password: string;
+  role: "admin" | "sales";
+  is_active: boolean;
+}): Promise<AdminUser> {
+  const response = await fetchWithTimeout("/api/admin/users", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  }, ADMIN_WRITE_REQUEST_TIMEOUT_MS);
+
+  const body = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(body?.message || body?.errors?.email?.[0] || "Failed to create user.");
+  }
+
+  return body.user as AdminUser;
+}
+
+export async function updateAdminUser(
+  userId: number,
+  payload: {
+    name: string;
+    email: string;
+    phone?: string;
+    password?: string;
+    role: "admin" | "sales";
+    is_active: boolean;
+  },
+): Promise<AdminUser> {
+  const response = await fetchWithTimeout(`/api/admin/users/${userId}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  }, ADMIN_WRITE_REQUEST_TIMEOUT_MS);
+
+  const body = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(body?.message || body?.errors?.email?.[0] || "Failed to update user.");
+  }
+
+  return body.user as AdminUser;
 }
 
 export { API_BASE_URL, REVALIDATE_SECONDS };

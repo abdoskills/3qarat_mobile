@@ -2,9 +2,4 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
-
-Route::redirect('/sales', '/admin');
-Route::redirect('/sales/login', '/admin/login');
+Route::redirect('/', '/admin/login');

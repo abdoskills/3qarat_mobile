@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-
 use App\Http\Controllers\Api\PropertyController;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Property extends Model
 {
     public const STATUS_AVAILABLE = 'available';
+
     public const STATUS_SOLD_OUT = 'sold_out';
 
     protected $guarded = [];

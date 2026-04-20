@@ -1,8 +1,8 @@
 import Image from "next/image";
-import Link from "next/link";
 
 import { Property } from "@/types/api";
 
+import { TrackedPropertyLink } from "./TrackedPropertyLink";
 import { StatusBadge } from "./StatusBadge";
 
 type PropertyCardProps = {
@@ -14,8 +14,9 @@ export function PropertyCard({ property, featured = false }: PropertyCardProps) 
   const image = property.cover_image ?? property.image_urls[0] ?? "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80";
 
   return (
-    <Link
+    <TrackedPropertyLink
       href={`/properties/${property.id}`}
+      propertyId={property.id}
       className={`group overflow-hidden rounded-[2rem] border border-white/55 bg-surface/80 transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_rgba(41,28,8,0.18)] ${
         featured ? "gold-ring" : "shadow-[0_20px_40px_rgba(41,28,8,0.08)]"
       }`}
@@ -67,6 +68,6 @@ export function PropertyCard({ property, featured = false }: PropertyCardProps) 
           <span className="button-secondary px-5 py-3 text-sm">View Property</span>
         </div>
       </div>
-    </Link>
+    </TrackedPropertyLink>
   );
 }

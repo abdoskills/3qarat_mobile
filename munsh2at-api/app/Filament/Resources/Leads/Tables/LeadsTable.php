@@ -8,6 +8,10 @@ use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\TextInput;
+use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -33,29 +37,29 @@ class LeadsTable
                     'assignedSales:id,name',
                 ]))
             ->columns([
-                \Filament\Tables\Columns\TextColumn::make('client_name')->searchable(),
-                \Filament\Tables\Columns\TextColumn::make('client_phone'),
-                \Filament\Tables\Columns\TextColumn::make('property.title')->label('Interested In'),
-                \Filament\Tables\Columns\TextColumn::make('assignedSales.name')->label('Assigned To'),
-                \Filament\Tables\Columns\BadgeColumn::make('status')
+                TextColumn::make('client_name')->searchable(),
+                TextColumn::make('client_phone'),
+                TextColumn::make('property.title')->label('Interested In'),
+                TextColumn::make('assignedSales.name')->label('Assigned To'),
+                BadgeColumn::make('status')
                     ->colors([
                         'gray' => Lead::STATUS_NEW,
                         'warning' => Lead::STATUS_IN_PROGRESS,
                         'success' => Lead::STATUS_SOLD,
                         'danger' => Lead::STATUS_LOST,
                     ]),
-                \Filament\Tables\Columns\TextColumn::make('sale_amount')
+                TextColumn::make('sale_amount')
                     ->label('Sold Value')
                     ->money('EGP')
                     ->toggleable(),
-                \Filament\Tables\Columns\TextColumn::make('commission_value')
+                TextColumn::make('commission_value')
                     ->label('Commission')
                     ->money('EGP')
                     ->toggleable(),
-                \Filament\Tables\Columns\TextColumn::make('created_at')->dateTime()->sortable(),
+                TextColumn::make('created_at')->dateTime()->sortable(),
             ])
             ->filters([
-                \Filament\Tables\Filters\SelectFilter::make('status')
+                SelectFilter::make('status')
                     ->options([
                         Lead::STATUS_NEW => 'New',
                         Lead::STATUS_IN_PROGRESS => 'In Progress',
@@ -76,13 +80,13 @@ class LeadsTable
                     ->color('success')
                     ->visible(fn (Lead $record): bool => $record->status === Lead::STATUS_IN_PROGRESS)
                     ->form([
-                        \Filament\Forms\Components\TextInput::make('sale_amount')
+                        TextInput::make('sale_amount')
                             ->label('Sale Amount')
                             ->numeric()
                             ->prefix('EGP')
                             ->required()
                             ->minValue(0),
-                        \Filament\Forms\Components\TextInput::make('commission_rate')
+                        TextInput::make('commission_rate')
                             ->label('Commission Rate')
                             ->numeric()
                             ->suffix('%')

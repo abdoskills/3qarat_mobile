@@ -35,3 +35,155 @@ export type LeadResponse = {
   assigned_sales_phone: string | null;
   status: string;
 };
+
+export type SalesDashboardSummary = {
+  new_leads: number;
+  in_progress_leads: number;
+  sold_leads: number;
+  lost_leads: number;
+  available_properties: number;
+  sold_value: number;
+  commission_value: number;
+  conversion_rate: number;
+  average_ticket: number;
+};
+
+export type SalesPipelineSummary = {
+  new: number;
+  in_progress: number;
+  sold: number;
+  lost: number;
+};
+
+export type SalesDashboardLead = {
+  id: number;
+  client_name: string;
+  property_title: string | null;
+  assigned_sales_name: string | null;
+  status: string;
+  contacted_at: string | null;
+  created_at: string | null;
+};
+
+export type SalesDashboardSale = {
+  id: number;
+  client_name: string;
+  property_title: string | null;
+  assigned_sales_name: string | null;
+  sale_amount: number;
+  commission_value: number;
+  closed_at: string | null;
+};
+
+export type SalesDashboardClosingPoint = {
+  label: string;
+  value: number;
+};
+
+export type SalesDashboardResponse = {
+  summary: SalesDashboardSummary;
+  pipeline: SalesPipelineSummary;
+  grouped_deals: {
+    new: SalesWorkspaceDeal[];
+    in_progress: SalesWorkspaceDeal[];
+    sold: SalesWorkspaceDeal[];
+    lost: SalesWorkspaceDeal[];
+  };
+  inquiries: SalesWorkspaceDeal[];
+  recent_sales: SalesDashboardSale[];
+  monthly_closings: SalesDashboardClosingPoint[];
+  property_activity: SalesWorkspaceActivity[];
+  properties: SalesWorkspaceProperty[];
+};
+
+export type SalesWorkspaceDeal = {
+  id: number;
+  client_name: string;
+  client_phone: string;
+  property_title: string | null;
+  property_price: number;
+  assigned_sales_name: string | null;
+  status: string;
+  sale_amount: number;
+  commission_value: number;
+  contacted_at: string | null;
+  closed_at: string | null;
+  created_at: string | null;
+};
+
+export type SalesWorkspaceActivity = {
+  id: number;
+  event_type: string;
+  property_title: string | null;
+  visitor_name: string | null;
+  visitor_phone: string | null;
+  happened_at: string | null;
+  meta: Record<string, string | number | boolean | null>;
+};
+
+export type SalesWorkspaceProperty = {
+  id: number;
+  title: string;
+  price: number;
+  location: string | null;
+  status: string;
+  sales_name: string | null;
+  created_at: string | null;
+};
+
+export type SalesMonthlySummaryResponse = {
+  period: {
+    month: string;
+    label: string;
+    start_at: string;
+    end_at: string;
+    generated_at: string;
+  };
+  summary: {
+    new_inquiries: number;
+    moved_in_progress: number;
+    sold_count: number;
+    sold_value: number;
+    lost_count: number;
+    apartments_added: number;
+    property_views: number;
+    inquiry_submissions: number;
+  };
+  highlights: string[];
+  new_deals: SalesWorkspaceDeal[];
+  closings: SalesWorkspaceDeal[];
+  losses: SalesWorkspaceDeal[];
+  status_changes: Array<{
+    id: number;
+    client_name: string | null;
+    property_title: string | null;
+    actor_name: string | null;
+    from_status: string | null;
+    to_status: string | null;
+    changed_at: string | null;
+  }>;
+  activity_breakdown: {
+    property_viewed: number;
+    property_link_visited: number;
+    inquiry_opened: number;
+    inquiry_submitted: number;
+  };
+  properties_added: Array<{
+    id: number;
+    title: string;
+    location: string | null;
+    price: number;
+    sales_name: string | null;
+    created_at: string | null;
+  }>;
+};
+
+export type AdminUser = {
+  id: number;
+  name: string;
+  email: string;
+  phone: string | null;
+  role: string;
+  is_active: boolean;
+  created_at: string | null;
+};

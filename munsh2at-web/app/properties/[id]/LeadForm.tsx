@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { trackSalesActivity } from "@/lib/api";
 import { createLead } from "@/lib/api";
 import { SalesContact } from "@/types/api";
 
@@ -32,6 +33,16 @@ export default function LeadForm({ propertyId, propertyStatus, salesContact }: P
         client_note: message,
         property_id: propertyId,
       });
+
+      void trackSalesActivity({
+        property_id: propertyId,
+        event_type: "inquiry_submitted",
+        visitor_name: clientName,
+        visitor_phone: clientPhone,
+        meta: {
+          source: "lead-form",
+        },
+      }).catch(() => null);
 
       router.push(`/inquiry-success?propertyId=${propertyId}`);
     } catch (submissionError: unknown) {

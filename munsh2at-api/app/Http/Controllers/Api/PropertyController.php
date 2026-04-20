@@ -10,7 +10,9 @@ use Illuminate\Support\Facades\Cache;
 class PropertyController extends Controller
 {
     private const INDEX_CACHE_KEY = 'api.properties.index';
+
     private const SHOW_CACHE_PREFIX = 'api.properties.show.';
+
     private const CACHE_TTL_SECONDS = 300;
 
     public function index()
@@ -47,7 +49,7 @@ class PropertyController extends Controller
     public function show($id)
     {
         $property = Cache::remember(
-            self::SHOW_CACHE_PREFIX . $id,
+            self::SHOW_CACHE_PREFIX.$id,
             now()->addSeconds(self::CACHE_TTL_SECONDS),
             fn () => Property::query()
                 ->select([
@@ -79,7 +81,7 @@ class PropertyController extends Controller
         Cache::forget(self::INDEX_CACHE_KEY);
 
         if ($propertyId !== null) {
-            Cache::forget(self::SHOW_CACHE_PREFIX . $propertyId);
+            Cache::forget(self::SHOW_CACHE_PREFIX.$propertyId);
         }
     }
 }

@@ -8,6 +8,8 @@ use App\Http\Resources\LeadResource;
 use App\Models\Lead;
 use App\Models\Property;
 use App\Notifications\NewLeadAssignedNotification;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class LeadController extends Controller
 {
@@ -27,8 +29,19 @@ class LeadController extends Controller
         ]);
 
         if ($property->sales) {
-            $property->sales->notify(new NewLeadAssignedNotification($lead->loadMissing(['property', 'assignedSales'])));
+            try {
+                $property->sales->notify(new NewLeadAssignedNotification($lead->loadMissing(['property', 'assignedSales'])));
+            } catch (Throwable $exception) {
+                Log::warning('Lead notification failed after inquiry creation.', [
+                    'lead_id' => $lead->id,
+                    'property_id' => $property->id,
+                    'sales_id' => $property->sales->id,
+                    'message' => $exception->getMessage(),
+                ]);
+            }
         }
+
+        SalesWorkspaceController::flushDashboardCache();
 
         return response()->json([
             'message' => 'Massive W! Lead captured successfully.',
