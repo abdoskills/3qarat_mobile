@@ -9,7 +9,12 @@ class PropertyResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $imageUrls = $this->images->pluck('image_path')->values()->all();
+        $imageUrls = $this->images
+            ->pluck('image_path')
+            ->map(fn (?string $path): ?string => $this->normalizeImagePath($path))
+            ->filter()
+            ->values()
+            ->all();
         $soldLead = $this->relationLoaded('soldLead') ? $this->soldLead : null;
 
         return [
@@ -38,5 +43,20 @@ class PropertyResource extends JsonResource
                 'rated_at' => $soldLead->client_rated_at?->toISOString(),
             ] : null,
         ];
+    }
+
+    private function normalizeImagePath(?string $path): ?string
+    {
+        if (! is_string($path) || trim($path) === '') {
+            return null;
+        }
+
+        $trimmedPath = trim($path);
+
+        if (preg_match('#https?://[^/]+(/storage/.*)$#i', $trimmedPath, $matches) === 1) {
+            return $matches[1];
+        }
+
+        return $trimmedPath;
     }
 }

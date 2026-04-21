@@ -15,6 +15,7 @@ export function TrackedPropertyLink({ href, propertyId, className, children }: P
   return (
     <Link
       href={href}
+      prefetch={false}
       className={className}
       onClick={() => {
         void trackSalesActivity({

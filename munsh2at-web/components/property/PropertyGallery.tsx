@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useMemo, useState } from "react";
 
 type PropertyGalleryProps = {
@@ -25,7 +24,7 @@ export function PropertyGallery({ title, images, status, isSoldOut }: PropertyGa
   return (
     <div className="glass-card overflow-hidden rounded-[2.5rem]">
       <div className="relative h-[24rem] md:h-[34rem]">
-        <Image src={activeImage} alt={title} fill className="object-cover" priority />
+        <img src={activeImage} alt={title} className="h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-[rgba(31,22,12,0.74)] via-transparent to-transparent" />
         <div className="absolute left-6 top-6">
           <span className={`status-badge ${status}`}>
@@ -52,12 +51,11 @@ export function PropertyGallery({ title, images, status, isSoldOut }: PropertyGa
                 aria-label={`عرض الصورة ${index + 1} بحجم كبير`}
                 aria-pressed={isActive}
               >
-                <Image
+                <img
                   src={image}
                   alt={`${title} view ${index + 1}`}
-                  fill
-                  sizes="(max-width: 768px) 50vw, 25vw"
-                  className={`object-cover transition duration-300 ${isActive ? "scale-[1.02]" : "group-hover:scale-105"}`}
+                  loading="lazy"
+                  className={`h-full w-full object-cover transition duration-300 ${isActive ? "scale-[1.02]" : "group-hover:scale-105"}`}
                 />
                 <div className={`absolute inset-0 transition ${isActive ? "bg-[rgba(31,22,12,0.08)]" : "bg-[rgba(31,22,12,0.22)] group-hover:bg-[rgba(31,22,12,0.08)]"}`} />
               </button>

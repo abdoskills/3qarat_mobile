@@ -46,7 +46,7 @@ async function fetchWithTimeout(
 
 export async function getProperties(): Promise<Property[]> {
   const response = await fetchWithTimeout(`${API_BASE_URL}/api/properties`, {
-    next: { revalidate: REVALIDATE_SECONDS },
+    cache: "no-store",
   }, READ_REQUEST_TIMEOUT_MS);
 
   if (response.status === 404) {
@@ -72,7 +72,7 @@ export async function getProperties(): Promise<Property[]> {
 
 export async function getProperty(id: string): Promise<Property | null> {
   const response = await fetchWithTimeout(`${API_BASE_URL}/api/properties/${id}`, {
-    next: { revalidate: REVALIDATE_SECONDS },
+    cache: "no-store",
   }, READ_REQUEST_TIMEOUT_MS);
 
   if (response.status === 404) {

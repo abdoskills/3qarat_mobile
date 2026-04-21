@@ -1,5 +1,3 @@
-import Image from "next/image";
-
 import { Property } from "@/types/api";
 
 import { TrackedPropertyLink } from "./TrackedPropertyLink";
@@ -22,11 +20,11 @@ export function PropertyCard({ property, featured = false }: PropertyCardProps) 
       }`}
     >
       <div className={`relative ${featured ? "h-[23rem]" : "h-64"}`}>
-        <Image
+        <img
           src={image}
           alt={property.title}
-          fill
-          className="object-cover transition duration-500 group-hover:scale-105"
+          loading="lazy"
+          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[rgba(31,22,12,0.8)] via-[rgba(31,22,12,0.12)] to-transparent" />
         <div className="absolute left-5 top-5">
