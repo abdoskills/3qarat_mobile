@@ -1,11 +1,9 @@
 import { AdminUser, LeadResponse, Property, SalesDashboardResponse, SalesMonthlySummaryResponse } from "@/types/api";
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") ?? "http://127.0.0.1:8000";
+import { API_BASE_URL, REVALIDATE_SECONDS } from "@/lib/api-config";
+import { normalizeImageUrls, normalizePropertyImages } from "@/lib/image-url";
 const READ_REQUEST_TIMEOUT_MS = 10000;
 const WRITE_REQUEST_TIMEOUT_MS = 20000;
 const ADMIN_WRITE_REQUEST_TIMEOUT_MS = 0;
-const REVALIDATE_SECONDS = 300;
 
 async function fetchWithTimeout(
   input: string,
@@ -58,7 +56,17 @@ export async function getProperties(): Promise<Property[]> {
     throw new Error("Failed to load properties.");
   }
 
-  return response.json();
+  const body = await response.json();
+
+  if (Array.isArray(body)) {
+    return (body as Property[]).map(normalizePropertyImages);
+  }
+
+  if (Array.isArray(body?.data)) {
+    return (body.data as Property[]).map(normalizePropertyImages);
+  }
+
+  return [];
 }
 
 export async function getProperty(id: string): Promise<Property | null> {
@@ -74,7 +82,13 @@ export async function getProperty(id: string): Promise<Property | null> {
     throw new Error("Failed to load property details.");
   }
 
-  return response.json();
+  const body = await response.json();
+
+  if (body?.data && typeof body.data === "object") {
+    return normalizePropertyImages(body.data as Property);
+  }
+
+  return normalizePropertyImages(body as Property);
 }
 
 export async function createLead(payload: {
@@ -98,6 +112,32 @@ export async function createLead(payload: {
   }
 
   return body;
+}
+
+export async function submitSoldLeadFeedback(
+  propertyId: number,
+  payload: {
+    client_name: string;
+    client_phone: string;
+    rating: number;
+    feedback?: string;
+  },
+): Promise<{ message: string }> {
+  const response = await fetchWithTimeout(`/api/properties/${propertyId}/sold-feedback`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  }, WRITE_REQUEST_TIMEOUT_MS);
+
+  const body = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(body?.message || "Failed to save your rating.");
+  }
+
+  return body as { message: string };
 }
 
 export async function getSalesDashboard(authToken?: string): Promise<SalesDashboardResponse> {
@@ -234,7 +274,7 @@ export async function uploadSalesPropertyImages(files: File[]): Promise<string[]
     throw new Error(body?.message || body?.errors?.images?.[0] || body?.errors?.["images.0"]?.[0] || "Failed to upload images.");
   }
 
-  return Array.isArray(body?.image_urls) ? body.image_urls : [];
+  return normalizeImageUrls(Array.isArray(body?.image_urls) ? body.image_urls : []);
 }
 
 export async function getAdminUsers(authToken?: string): Promise<AdminUser[]> {

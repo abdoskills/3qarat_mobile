@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\PropertyController;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Property extends Model
 {
@@ -46,6 +47,13 @@ class Property extends Model
     public function leads(): HasMany
     {
         return $this->hasMany(Lead::class);
+    }
+
+    public function soldLead(): HasOne
+    {
+        return $this->hasOne(Lead::class)
+            ->where('leads.status', Lead::STATUS_SOLD)
+            ->latestOfMany();
     }
 
     public function getCoverImageAttribute(): ?string

@@ -38,34 +38,34 @@ export function PropertyCard({ property, featured = false }: PropertyCardProps) 
         <div className="flex items-start justify-between gap-4">
           <div>
             <h3 className="font-serif text-3xl leading-none tracking-[-0.03em] text-foreground">{property.title}</h3>
-            <p className="mt-2 text-sm font-medium text-muted">{property.location ?? "Prime address"}</p>
+            <p className="mt-2 text-sm font-medium text-muted">{property.location ?? "موقع مميز"}</p>
           </div>
-          <p className="text-right text-sm font-extrabold uppercase tracking-[0.18em] text-brand-strong">
-            {featured ? "Featured" : "Listing"}
+          <p className="text-right text-sm font-extrabold tracking-[0.18em] text-brand-strong">
+            {featured ? "مميز" : "عقار"}
           </p>
         </div>
 
         <div className="grid grid-cols-3 gap-3 rounded-[1.5rem] bg-surface-strong/80 p-4 text-center text-sm">
           <div>
-            <p className="text-muted">Beds</p>
+            <p className="text-muted">غرف</p>
             <p className="mt-1 font-extrabold text-foreground">{property.bedrooms ?? "-"}</p>
           </div>
           <div>
-            <p className="text-muted">Baths</p>
+            <p className="text-muted">حمامات</p>
             <p className="mt-1 font-extrabold text-foreground">{property.bathrooms ?? "-"}</p>
           </div>
           <div>
-            <p className="text-muted">Area</p>
+            <p className="text-muted">المساحة</p>
             <p className="mt-1 font-extrabold text-foreground">{property.area ?? "-"}</p>
           </div>
         </div>
 
         <div className="flex items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-muted">Starting Price</p>
+            <p className="text-xs font-extrabold tracking-[0.18em] text-muted">السعر الابتدائي</p>
             <p className="mt-1 text-2xl font-black text-brand-strong">{property.price.toLocaleString()} EGP</p>
           </div>
-          <span className="button-secondary px-5 py-3 text-sm">View Property</span>
+          <span className="button-secondary px-5 py-3 text-sm">عرض العقار</span>
         </div>
       </div>
     </TrackedPropertyLink>

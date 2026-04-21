@@ -16,7 +16,7 @@ export function AdminLogoutButton() {
 
   return (
     <button type="button" onClick={handleLogout} className="sales-pill-link">
-      Logout
+      تسجيل الخروج
     </button>
   );
 }

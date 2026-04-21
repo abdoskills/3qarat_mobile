@@ -1,26 +1,26 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Manrope } from "next/font/google";
+import { IBM_Plex_Sans_Arabic, Noto_Kufi_Arabic } from "next/font/google";
 
 import "./globals.css";
 
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 
-const display = Cormorant_Garamond({
+const display = Noto_Kufi_Arabic({
   variable: "--font-display",
-  subsets: ["latin"],
+  subsets: ["arabic", "latin"],
   weight: ["500", "600", "700"],
 });
 
-const body = Manrope({
+const body = IBM_Plex_Sans_Arabic({
   variable: "--font-body",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "Munsh2at Estates",
-  description: "A refined digital marketplace for premium real estate opportunities.",
+  title: "منشآت العقارية",
+  description: "منصة عقارية عربية لعرض الفرص المميزة وإدارة المتابعة البيعية باحتراف.",
 };
 
 export default function RootLayout({
@@ -29,7 +29,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} antialiased`}>
+    <html lang="ar" dir="rtl" className={`${display.variable} ${body.variable} antialiased`}>
       <body>
         <div className="min-h-screen flex flex-col">
           <Header />

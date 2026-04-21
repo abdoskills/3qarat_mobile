@@ -9,71 +9,97 @@ use Illuminate\Support\Facades\Cache;
 
 class PropertyController extends Controller
 {
-    private const INDEX_CACHE_KEY = 'api.properties.index';
+    private const INDEX_CACHE_KEY = 'api.properties.index.v2';
 
-    private const SHOW_CACHE_PREFIX = 'api.properties.show.';
+    private const SHOW_CACHE_PREFIX = 'api.properties.show.v2.';
 
     private const CACHE_TTL_SECONDS = 300;
 
     public function index()
     {
-        $properties = Cache::remember(
+        $payload = Cache::remember(
             self::INDEX_CACHE_KEY,
             now()->addSeconds(self::CACHE_TTL_SECONDS),
-            fn () => Property::query()
-                ->select([
-                    'id',
-                    'title',
-                    'price',
-                    'location',
-                    'area',
-                    'bedrooms',
-                    'bathrooms',
-                    'garage',
-                    'description',
-                    'status',
-                    'sales_id',
-                    'created_at',
-                ])
-                ->with([
-                    'images:id,property_id,image_path,sort_order',
-                    'sales:id,name,phone,email',
-                ])
-                ->latest()
-                ->get()
+            function (): array {
+                $properties = Property::query()
+                    ->select([
+                        'id',
+                        'title',
+                        'price',
+                        'location',
+                        'area',
+                        'bedrooms',
+                        'bathrooms',
+                        'garage',
+                        'description',
+                        'status',
+                        'sales_id',
+                        'created_at',
+                    ])
+                    ->with([
+                        'images:id,property_id,image_path,sort_order',
+                        'sales:id,name,phone,email',
+                        'soldLead' => fn ($query) => $query->select([
+                            'leads.id',
+                            'leads.property_id',
+                            'leads.client_name',
+                            'leads.client_rating',
+                            'leads.client_feedback',
+                            'leads.client_rated_at',
+                            'leads.status',
+                        ]),
+                    ])
+                    ->latest()
+                    ->get();
+
+                return PropertyResource::collection($properties)->resolve();
+            }
         );
 
-        return PropertyResource::collection($properties);
+        return response()->json($payload);
     }
 
     public function show($id)
     {
-        $property = Cache::remember(
+        $payload = Cache::remember(
             self::SHOW_CACHE_PREFIX.$id,
             now()->addSeconds(self::CACHE_TTL_SECONDS),
-            fn () => Property::query()
-                ->select([
-                    'id',
-                    'title',
-                    'price',
-                    'location',
-                    'area',
-                    'bedrooms',
-                    'bathrooms',
-                    'garage',
-                    'description',
-                    'status',
-                    'sales_id',
-                    'created_at',
-                ])
-                ->with([
-                    'images:id,property_id,image_path,sort_order',
-                    'sales:id,name,phone,email',
-                ])
-                ->findOrFail($id)
+            function () use ($id): array {
+                $property = Property::query()
+                    ->select([
+                        'id',
+                        'title',
+                        'price',
+                        'location',
+                        'area',
+                        'bedrooms',
+                        'bathrooms',
+                        'garage',
+                        'description',
+                        'status',
+                        'sales_id',
+                        'created_at',
+                    ])
+                    ->with([
+                        'images:id,property_id,image_path,sort_order',
+                        'sales:id,name,phone,email',
+                        'soldLead' => fn ($query) => $query->select([
+                            'leads.id',
+                            'leads.property_id',
+                            'leads.client_name',
+                            'leads.client_rating',
+                            'leads.client_feedback',
+                            'leads.client_rated_at',
+                            'leads.status',
+                        ]),
+                    ])
+                    ->findOrFail($id);
+
+                return (new PropertyResource($property))->resolve();
+            }
         );
 
-        return new PropertyResource($property);
+        return response()->json($payload);
     }
 
     public static function flushPropertyCache(?int $propertyId = null): void

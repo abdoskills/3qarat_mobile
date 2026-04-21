@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/properties', [PropertyController::class, 'index']);
 Route::get('/properties/{id}', [PropertyController::class, 'show']);
 Route::post('/leads', [LeadController::class, 'store']);
+Route::post('/properties/{property}/sold-feedback', [LeadController::class, 'storeSoldFeedback']);
 
 Route::post('/sales-auth/login', [SalesWorkspaceAuthController::class, 'login']);
 Route::get('/sales-dashboard', [SalesWorkspaceController::class, 'dashboard']);

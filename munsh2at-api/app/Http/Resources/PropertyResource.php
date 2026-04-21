@@ -10,6 +10,7 @@ class PropertyResource extends JsonResource
     public function toArray(Request $request): array
     {
         $imageUrls = $this->images->pluck('image_path')->values()->all();
+        $soldLead = $this->relationLoaded('soldLead') ? $this->soldLead : null;
 
         return [
             'id' => $this->id,
@@ -29,6 +30,12 @@ class PropertyResource extends JsonResource
                 'name' => $this->sales->name,
                 'phone' => $this->sales->phone,
                 'email' => $this->sales->email,
+            ] : null,
+            'sold_feedback' => $soldLead ? [
+                'buyer_name' => $soldLead->client_name,
+                'rating' => $soldLead->client_rating,
+                'comment' => $soldLead->client_feedback,
+                'rated_at' => $soldLead->client_rated_at?->toISOString(),
             ] : null,
         ];
     }

@@ -274,15 +274,69 @@ select {
   width: 100%;
   border-radius: 999px;
   border: 1px solid rgba(31, 41, 55, 0.08);
-  background: #171717;
+  background: linear-gradient(135deg, #262626 0%, #111111 100%);
   color: white;
   padding: 0.6rem 0.9rem;
   font-size: 0.78rem;
   font-weight: 800;
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    filter 180ms ease,
+    border-color 180ms ease,
+    background 180ms ease;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+}
+
+.sales-mini-button:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.01);
+  border-color: rgba(215, 177, 91, 0.48);
+  filter: brightness(1.06);
+  box-shadow:
+    0 0 0 3px rgba(215, 177, 91, 0.18),
+    0 18px 34px rgba(15, 23, 42, 0.18);
+}
+
+.sales-mini-button:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+  filter: brightness(0.98);
+  box-shadow:
+    0 0 0 4px rgba(215, 177, 91, 0.12),
+    0 8px 18px rgba(15, 23, 42, 0.16);
+}
+
+.sales-mini-button:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 4px rgba(215, 177, 91, 0.22),
+    0 18px 34px rgba(15, 23, 42, 0.18);
+}
+
+.sales-mini-button:disabled {
+  cursor: wait;
+  opacity: 0.9;
 }
 
 .sales-mini-button-danger {
-  background: #8f2d23;
+  background: linear-gradient(135deg, #b14537 0%, #7f231c 100%);
+}
+
+.sales-mini-button-danger:hover:not(:disabled) {
+  border-color: rgba(225, 104, 84, 0.42);
+  box-shadow:
+    0 0 0 3px rgba(225, 104, 84, 0.16),
+    0 18px 34px rgba(127, 35, 28, 0.22);
+}
+
+.sales-mini-button-danger:active:not(:disabled) {
+  box-shadow:
+    0 0 0 4px rgba(225, 104, 84, 0.12),
+    0 8px 18px rgba(127, 35, 28, 0.18);
+}
+
+.sales-mini-button-busy {
+  animation: sales-button-pulse 1.15s ease-in-out infinite;
 }
 
 .sales-mini-input {
@@ -293,4 +347,19 @@ select {
   padding: 0.65rem 0.8rem;
   font-size: 0.85rem;
   outline: none;
+}
+
+@keyframes sales-button-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(215, 177, 91, 0.26),
+      0 14px 28px rgba(15, 23, 42, 0.18);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 8px rgba(215, 177, 91, 0),
+      0 18px 34px rgba(15, 23, 42, 0.24);
+  }
 }

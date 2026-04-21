@@ -41,14 +41,6 @@ export default async function AdminPage() {
     <div className="space-y-6">
       <section className="sales-sheet">
         <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-          <div>
-            <p className="sales-kicker">Admin Dashboard</p>
-            <h2 className="mt-3 font-serif text-5xl font-semibold leading-tight text-neutral-900">Whole-team snapshot</h2>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-neutral-500">
-              This view tracks totals across the sales team, while the Laravel panel on port 8000 stays dedicated to super admin operations.
-            </p>
-          </div>
-
           <div className="grid gap-4 sm:grid-cols-2">
             {summaryCards.map((card) => (
               <article key={card.label} className="rounded-[1.5rem] border border-[rgba(31,41,55,0.08)] bg-[rgba(248,246,240,0.95)] p-5">

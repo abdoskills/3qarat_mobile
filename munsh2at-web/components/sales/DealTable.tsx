@@ -9,10 +9,10 @@ type Props = {
 
 function formatDate(value: string | null) {
   if (!value) {
-    return "Not set";
+    return "غير محدد";
   }
 
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat("ar-EG", {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -24,22 +24,22 @@ export function DealTable({ deals, title, emptyLabel }: Props) {
     <section className="sales-sheet">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <p className="sales-kicker">Deals</p>
+          <p className="sales-kicker">الصفقات</p>
           <h2 className="font-serif text-3xl font-semibold text-neutral-900">{title}</h2>
         </div>
         <div className="rounded-full border border-[rgba(31,41,55,0.08)] bg-[rgba(248,246,240,0.92)] px-4 py-2 text-sm font-semibold text-neutral-500">
-          {deals.length} items
+          {deals.length} عنصر
         </div>
       </div>
 
       <div className="mt-6 overflow-hidden rounded-[1.5rem] border border-[rgba(31,41,55,0.08)]">
         <div className="grid grid-cols-[1.1fr_1fr_0.9fr_0.8fr_0.8fr_1fr] gap-4 bg-[rgba(248,246,240,0.95)] px-4 py-3 text-xs font-black uppercase tracking-[0.18em] text-neutral-500">
-          <span>Client</span>
-          <span>Property</span>
-          <span>Sales</span>
-          <span>Amount</span>
-          <span>Date</span>
-          <span>Actions</span>
+          <span>العميل</span>
+          <span>العقار</span>
+          <span>المسؤول</span>
+          <span>القيمة</span>
+          <span>التاريخ</span>
+          <span>الإجراءات</span>
         </div>
         <div className="divide-y divide-[rgba(31,41,55,0.08)] bg-white">
           {deals.length === 0 && <div className="px-4 py-6 text-sm text-neutral-500">{emptyLabel}</div>}
@@ -50,10 +50,10 @@ export function DealTable({ deals, title, emptyLabel }: Props) {
                 <p className="mt-1 text-xs text-neutral-500">{deal.client_phone}</p>
               </div>
               <div>
-                <p className="font-semibold text-neutral-900">{deal.property_title ?? "No property yet"}</p>
+                <p className="font-semibold text-neutral-900">{deal.property_title ?? "لا يوجد عقار بعد"}</p>
                 {deal.property_price > 0 && <p className="mt-1 text-xs text-neutral-500">{deal.property_price.toLocaleString()} EGP</p>}
               </div>
-              <p className="text-neutral-700">{deal.assigned_sales_name ?? "Unassigned"}</p>
+              <p className="text-neutral-700">{deal.assigned_sales_name ?? "غير مُعيّن"}</p>
               <p className="text-neutral-700">{deal.sale_amount > 0 ? `${deal.sale_amount.toLocaleString()} EGP` : "-"}</p>
               <p className="text-neutral-500">{formatDate(deal.closed_at ?? deal.contacted_at ?? deal.created_at)}</p>
               <DealActionButtons dealId={deal.id} status={deal.status} />

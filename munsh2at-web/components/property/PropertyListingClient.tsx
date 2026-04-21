@@ -41,9 +41,9 @@ export function PropertyListingClient({ properties }: { properties: Property[] }
         </div>
       ) : (
         <div className="glass-card rounded-[2rem] p-10 text-center">
-          <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-brand-strong">No matches</p>
-          <h3 className="mt-4 font-serif text-4xl text-foreground">No properties match these filters right now.</h3>
-          <p className="mt-3 text-muted">Try another location, or switch back to all listings to explore the full inventory.</p>
+          <p className="text-sm font-extrabold tracking-[0.18em] text-brand-strong">لا توجد نتائج</p>
+          <h3 className="mt-4 font-serif text-4xl text-foreground">لا توجد عقارات مطابقة لهذه الفلاتر حاليًا.</h3>
+          <p className="mt-3 text-muted">جرّب موقعًا آخر أو عد إلى عرض كل العقارات لاستكشاف كامل المخزون.</p>
         </div>
       )}
     </div>

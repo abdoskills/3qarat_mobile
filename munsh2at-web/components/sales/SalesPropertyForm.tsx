@@ -48,10 +48,10 @@ export function SalesPropertyForm() {
 
       setForm(initialState);
       setImageUrls([]);
-      setSuccess("Apartment added.");
+      setSuccess("تمت إضافة العقار.");
       router.push("/sales");
     } catch (submissionError: unknown) {
-      setError(submissionError instanceof Error ? submissionError.message : "Could not add apartment.");
+      setError(submissionError instanceof Error ? submissionError.message : "تعذر إضافة العقار.");
     } finally {
       setSubmitting(false);
     }
@@ -65,7 +65,7 @@ export function SalesPropertyForm() {
     const files = Array.from(fileList).filter((file) => file.type.startsWith("image/"));
 
     if (files.length === 0) {
-      setError("Add image files only.");
+      setError("يرجى إضافة ملفات صور فقط.");
       return;
     }
 
@@ -77,7 +77,7 @@ export function SalesPropertyForm() {
       const uploadedUrls = await uploadSalesPropertyImages(files);
       setImageUrls((current) => [...current, ...uploadedUrls]);
     } catch (uploadError: unknown) {
-      setError(uploadError instanceof Error ? uploadError.message : "Could not upload images.");
+      setError(uploadError instanceof Error ? uploadError.message : "تعذر رفع الصور.");
     } finally {
       setUploadingImages(false);
       if (fileInputRef.current) {
@@ -119,48 +119,48 @@ export function SalesPropertyForm() {
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="grid gap-5 md:grid-cols-2">
         <label className="sales-field">
-          <span>Apartment Title</span>
+          <span>اسم العقار</span>
           <input value={form.title} onChange={(event) => updateField("title", event.target.value)} required />
         </label>
         <label className="sales-field">
-          <span>Price</span>
+          <span>السعر</span>
           <input value={form.price} onChange={(event) => updateField("price", event.target.value)} type="number" min="0" required />
         </label>
         <label className="sales-field">
-          <span>Location</span>
+          <span>الموقع</span>
           <input value={form.location} onChange={(event) => updateField("location", event.target.value)} />
         </label>
         <label className="sales-field">
-          <span>Area</span>
-          <input value={form.area} onChange={(event) => updateField("area", event.target.value)} placeholder="e.g. 180 sqm" />
+          <span>المساحة</span>
+          <input value={form.area} onChange={(event) => updateField("area", event.target.value)} placeholder="مثال: 180 متر" />
         </label>
         <label className="sales-field">
-          <span>Bedrooms</span>
+          <span>غرف النوم</span>
           <input value={form.bedrooms} onChange={(event) => updateField("bedrooms", event.target.value)} type="number" min="0" />
         </label>
         <label className="sales-field">
-          <span>Bathrooms</span>
+          <span>الحمامات</span>
           <input value={form.bathrooms} onChange={(event) => updateField("bathrooms", event.target.value)} type="number" min="0" />
         </label>
         <label className="sales-field">
-          <span>Garage</span>
+          <span>الجراج</span>
           <input value={form.garage} onChange={(event) => updateField("garage", event.target.value)} type="number" min="0" />
         </label>
       </div>
 
       <label className="sales-field">
-        <span>Description</span>
+        <span>الوصف</span>
         <textarea value={form.description} onChange={(event) => updateField("description", event.target.value)} rows={5} />
       </label>
 
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-semibold text-neutral-900">Photos</p>
-            <p className="text-sm text-neutral-500">Drag photos here, paste screenshots, or click to choose files.</p>
+            <p className="text-sm font-semibold text-neutral-900">الصور</p>
+            <p className="text-sm text-neutral-500">اسحب الصور هنا أو الصقها أو اضغط لاختيار الملفات.</p>
           </div>
           <div className="rounded-full border border-[rgba(31,41,55,0.08)] bg-[rgba(248,246,240,0.92)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">
-            {imageUrls.length} uploaded
+            {imageUrls.length} مرفوع
           </div>
         </div>
 
@@ -187,9 +187,9 @@ export function SalesPropertyForm() {
           className="flex min-h-40 w-full flex-col items-center justify-center rounded-[1.6rem] border border-dashed border-[rgba(31,41,55,0.18)] bg-[rgba(248,246,240,0.7)] px-6 py-8 text-center transition hover:bg-[rgba(248,246,240,0.95)] disabled:cursor-not-allowed disabled:opacity-60"
         >
           <span className="text-base font-semibold text-neutral-900">
-            {uploadingImages ? "Uploading photos..." : "Drop photos, paste, or click here"}
+            {uploadingImages ? "جاري رفع الصور..." : "اسحب الصور هنا أو الصقها أو اضغط هنا"}
           </span>
-          <span className="mt-2 text-sm text-neutral-500">JPG, PNG, WEBP up to 5 MB each</span>
+          <span className="mt-2 text-sm text-neutral-500">JPG و PNG و WEBP حتى 5 ميجابايت للصورة</span>
         </button>
 
         {imageUrls.length > 0 && (
@@ -198,7 +198,7 @@ export function SalesPropertyForm() {
               <article key={url} className="overflow-hidden rounded-[1.4rem] border border-[rgba(31,41,55,0.08)] bg-white">
                 <div className="aspect-[4/3] bg-[rgba(248,246,240,0.65)]">
                   <div className="relative h-full w-full">
-                    <Image src={url} alt="Apartment upload preview" fill sizes="(max-width: 1280px) 50vw, 33vw" className="object-cover" />
+                    <Image src={url} alt="معاينة صورة العقار" fill sizes="(max-width: 1280px) 50vw, 33vw" className="object-cover" />
                   </div>
                 </div>
                 <div className="flex items-center justify-between gap-3 p-3">
@@ -208,7 +208,7 @@ export function SalesPropertyForm() {
                     onClick={() => removeImage(url)}
                     className="sales-mini-button sales-mini-button-danger shrink-0"
                   >
-                    Remove
+                    حذف
                   </button>
                 </div>
               </article>
@@ -221,7 +221,7 @@ export function SalesPropertyForm() {
       {success && <p className="rounded-[1.25rem] border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">{success}</p>}
 
       <button type="submit" disabled={submitting || uploadingImages} className="sales-primary-button disabled:cursor-not-allowed disabled:opacity-60">
-        {submitting ? "Saving apartment..." : "Add New Apartment"}
+        {submitting ? "جاري حفظ العقار..." : "إضافة عقار جديد"}
       </button>
     </form>
   );

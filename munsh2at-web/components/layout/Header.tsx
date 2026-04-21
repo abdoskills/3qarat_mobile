@@ -1,12 +1,12 @@
 import Link from "next/link";
 
 const navItems = [
-  { href: "/", label: "Home" },
-  { href: "/properties", label: "Properties" },
-  { href: "/sales", label: "Sales" },
-  { href: "/admin", label: "Admin" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
+  { href: "/", label: "الرئيسية" },
+  { href: "/properties", label: "العقارات" },
+  { href: "/sales", label: "المبيعات" },
+  { href: "/admin", label: "الإدارة" },
+  { href: "/about", label: "من نحن" },
+  { href: "/contact", label: "تواصل معنا" },
 ];
 
 export function Header() {
@@ -18,8 +18,8 @@ export function Header() {
             <span className="font-serif text-2xl font-semibold">M</span>
           </div>
           <div>
-            <p className="font-serif text-2xl font-semibold leading-none text-foreground">Munsh2at</p>
-            <p className="text-[0.68rem] uppercase tracking-[0.34em] text-muted">Estates</p>
+            <p className="font-serif text-2xl font-semibold leading-none text-foreground">منشآت</p>
+            <p className="text-[0.68rem] tracking-[0.22em] text-muted">العقارية</p>
           </div>
         </Link>
 
@@ -33,13 +33,13 @@ export function Header() {
 
         <div className="flex items-center gap-3">
           <Link href="/admin" className="button-secondary hidden md:inline-flex">
-            Admin Dashboard
+            لوحة الإدارة
           </Link>
           <Link href="/sales" className="button-secondary hidden md:inline-flex">
-            Sales Dashboard
+            لوحة المبيعات
           </Link>
           <Link href="/contact" className="button-primary">
-            Speak to Sales
+            تواصل مع المبيعات
           </Link>
         </div>
       </div>

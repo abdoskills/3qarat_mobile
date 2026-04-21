@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreSoldLeadFeedbackRequest;
 use App\Http\Requests\StoreLeadRequest;
 use App\Http\Resources\LeadResource;
 use App\Models\Lead;
@@ -47,5 +48,62 @@ class LeadController extends Controller
             'message' => 'Massive W! Lead captured successfully.',
             'lead' => new LeadResource($lead->load(['property', 'assignedSales'])),
         ], 201);
+    }
+
+    public function storeSoldFeedback(StoreSoldLeadFeedbackRequest $request, Property $property)
+    {
+        $soldLead = $property->leads()
+            ->where('status', Lead::STATUS_SOLD)
+            ->latest('id')
+            ->first();
+
+        if (! $soldLead) {
+            return response()->json([
+                'message' => 'This property does not have a completed sale to review yet.',
+            ], 422);
+        }
+
+        $validated = $request->validated();
+
+        if (! $this->matchesSoldLead($soldLead, $validated['client_name'], $validated['client_phone'])) {
+            return response()->json([
+                'message' => 'فقط المشتري المرتبط بالصفقة المكتملة يمكنه إرسال هذا التقييم.',
+            ], 403);
+        }
+
+        if ($soldLead->client_rated_at) {
+            return response()->json([
+                'message' => 'The communication for this sale has already been rated.',
+            ], 409);
+        }
+
+        $soldLead->update([
+            'client_rating' => $validated['rating'],
+            'client_feedback' => $validated['feedback'] ?? null,
+            'client_rated_at' => now(),
+        ]);
+
+        SalesWorkspaceController::flushDashboardCache();
+
+        return response()->json([
+            'message' => 'شكرًا لك، تم حفظ تقييمك بنجاح.',
+            'lead' => new LeadResource($soldLead->load(['property', 'assignedSales'])),
+        ], 201);
+    }
+
+    protected function matchesSoldLead(Lead $lead, string $clientName, string $clientPhone): bool
+    {
+        return $this->normalizeName($lead->client_name) === $this->normalizeName($clientName)
+            && $this->normalizePhone($lead->client_phone) === $this->normalizePhone($clientPhone);
+    }
+
+    protected function normalizeName(string $value): string
+    {
+        return mb_strtolower(trim(preg_replace('/\s+/', ' ', $value) ?? $value));
+    }
+
+    protected function normalizePhone(string $value): string
+    {
+        return preg_replace('/\D+/', '', $value) ?? $value;
     }
 }

@@ -34,6 +34,7 @@ class Lead extends Model
         return [
             'contacted_at' => 'datetime',
             'closed_at' => 'datetime',
+            'client_rated_at' => 'datetime',
             'sale_amount' => 'decimal:2',
             'commission_rate' => 'decimal:2',
             'commission_value' => 'decimal:2',
@@ -211,6 +212,9 @@ class Lead extends Model
                 'commission_value',
                 'sales_note',
                 'client_note',
+                'client_rating',
+                'client_feedback',
+                'client_rated_at',
                 'contacted_at',
                 'closed_at',
             ])

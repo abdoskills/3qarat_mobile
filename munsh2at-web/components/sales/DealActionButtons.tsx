@@ -1,20 +1,36 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 
 type Props = {
   dealId: number;
   status: string;
 };
 
+const successMessages: Record<string, string> = {
+  in_progress: "تم نقل الصفقة إلى قيد المتابعة بنجاح.",
+  lost: "تم نقل الصفقة إلى حالة تم فقدانها بنجاح.",
+  sold: "تم نقل الصفقة إلى حالة تم البيع بنجاح.",
+};
+
 export function DealActionButtons({ dealId, status }: Props) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [pendingStatus, setPendingStatus] = useState<string | null>(null);
   const [saleAmount, setSaleAmount] = useState("");
   const [commissionRate, setCommissionRate] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!message) {
+      return undefined;
+    }
+
+    const timeout = window.setTimeout(() => setMessage(null), 3200);
+    return () => window.clearTimeout(timeout);
+  }, [message]);
 
   async function updateDeal(nextStatus: string) {
     const trimmedSaleAmount = saleAmount.trim();
@@ -22,19 +38,20 @@ export function DealActionButtons({ dealId, status }: Props) {
 
     if (nextStatus === "sold") {
       if (!trimmedSaleAmount || Number(trimmedSaleAmount) <= 0) {
-        setError("Enter a valid sale amount first.");
+        setError("أدخل قيمة بيع صحيحة أولًا.");
         setMessage(null);
         return;
       }
 
       if (!trimmedCommissionRate || Number(trimmedCommissionRate) < 0 || Number(trimmedCommissionRate) > 100) {
-        setError("Enter a commission rate between 0 and 100.");
+        setError("أدخل نسبة عمولة بين 0 و100.");
         setMessage(null);
         return;
       }
     }
 
     setLoading(true);
+    setPendingStatus(nextStatus);
     setMessage(null);
     setError(null);
 
@@ -72,34 +89,45 @@ export function DealActionButtons({ dealId, status }: Props) {
             saleAmountMessage ||
             commissionRateMessage ||
             payload?.message ||
-            "Failed to update deal.",
+            "فشل تحديث الصفقة.",
         );
       }
 
-      setMessage(payload?.message || "Saved");
+      setMessage(payload?.message || successMessages[nextStatus] || "تم حفظ التحديث بنجاح.");
       if (nextStatus === "sold") {
         setSaleAmount("");
         setCommissionRate("");
       }
       router.refresh();
     } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : "Could not save");
+      setError(caughtError instanceof Error ? caughtError.message : "تعذر حفظ التحديث.");
     } finally {
       setLoading(false);
+      setPendingStatus(null);
     }
   }
 
   return (
     <div className="space-y-2">
       {(status === "new" || status === "lost") && (
-        <button type="button" disabled={loading} onClick={() => updateDeal("in_progress")} className="sales-mini-button">
-          Move In Progress
+        <button
+          type="button"
+          disabled={loading}
+          onClick={() => updateDeal("in_progress")}
+          className={`sales-mini-button ${pendingStatus === "in_progress" ? "sales-mini-button-busy" : ""}`}
+        >
+          {pendingStatus === "in_progress" ? "جارٍ النقل..." : "نقل إلى قيد المتابعة"}
         </button>
       )}
 
       {(status === "new" || status === "in_progress") && (
-        <button type="button" disabled={loading} onClick={() => updateDeal("lost")} className="sales-mini-button sales-mini-button-danger">
-          Mark Lost
+        <button
+          type="button"
+          disabled={loading}
+          onClick={() => updateDeal("lost")}
+          className={`sales-mini-button sales-mini-button-danger ${pendingStatus === "lost" ? "sales-mini-button-busy" : ""}`}
+        >
+          {pendingStatus === "lost" ? "جارٍ النقل..." : "تم فقدانها"}
         </button>
       )}
 
@@ -110,7 +138,7 @@ export function DealActionButtons({ dealId, status }: Props) {
             onChange={(event) => setSaleAmount(event.target.value)}
             type="number"
             min="0"
-            placeholder="Sale amount"
+            placeholder="قيمة البيع"
             className="sales-mini-input"
           />
           <input
@@ -119,17 +147,26 @@ export function DealActionButtons({ dealId, status }: Props) {
             type="number"
             min="0"
             max="100"
-            placeholder="Commission %"
+            placeholder="نسبة العمولة %"
             className="sales-mini-input"
           />
-          <button type="button" disabled={loading} onClick={() => updateDeal("sold")} className="sales-mini-button">
-            Mark Sold
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => updateDeal("sold")}
+            className={`sales-mini-button ${pendingStatus === "sold" ? "sales-mini-button-busy" : ""}`}
+          >
+            {pendingStatus === "sold" ? "جارٍ الحفظ..." : "تم البيع"}
           </button>
         </div>
       )}
 
-      {message && <p className="text-xs font-semibold text-emerald-700">{message}</p>}
-      {error && <p className="text-xs font-semibold text-rose-700">{error}</p>}
+      {message && (
+        <p className="rounded-2xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
+          {message}
+        </p>
+      )}
+      {error && <p className="rounded-2xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">{error}</p>}
     </div>
   );
 }

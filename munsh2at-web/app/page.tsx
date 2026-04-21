@@ -4,6 +4,7 @@ import { ValueStrip } from "@/components/home/ValueStrip";
 import { demoProperties } from "@/lib/demo-data";
 import { getProperties, REVALIDATE_SECONDS } from "@/lib/api";
 
+export const dynamic = "force-dynamic";
 export const revalidate = REVALIDATE_SECONDS;
 
 export default async function HomePage() {

@@ -10,10 +10,10 @@ export function AdminWorkspaceNav() {
   return (
     <aside className="rounded-[2rem] border border-[rgba(44,44,44,0.08)] bg-white p-4 shadow-[0_18px_45px_rgba(15,23,42,0.06)]">
       <div className="rounded-[1.5rem] border border-dashed border-[rgba(31,41,55,0.18)] bg-[linear-gradient(180deg,#ffffff,#faf8f3)] p-5">
-        <p className="text-xs font-black uppercase tracking-[0.24em] text-neutral-500">Admin Notebook</p>
-        <h2 className="mt-3 font-serif text-3xl font-semibold text-neutral-900">Team overview</h2>
+        <p className="text-xs font-black uppercase tracking-[0.24em] text-neutral-500">Admin</p>
+        <h2 className="mt-3 font-serif text-3xl font-semibold text-neutral-900">Control Center</h2>
         <p className="mt-2 text-sm leading-6 text-neutral-500">
-          Watch totals, closings, activity, and inventory from one dashboard while the port 8000 panel stays reserved for super admin work.
+          Track users, pipeline, activity, and inventory from one clean workspace.
         </p>
       </div>
 

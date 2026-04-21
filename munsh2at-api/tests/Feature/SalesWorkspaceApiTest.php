@@ -152,6 +152,99 @@ class SalesWorkspaceApiTest extends TestCase
         }
     }
 
+    public function test_buyer_can_rate_communication_for_a_sold_property(): void
+    {
+        $sales = $this->makeSalesUser();
+        $property = $this->makeProperty($sales);
+        $lead = $this->makeLead($property, $sales, Lead::STATUS_NEW);
+
+        $lead->update([
+            'status' => Lead::STATUS_IN_PROGRESS,
+        ]);
+
+        $lead->update([
+            'status' => Lead::STATUS_SOLD,
+            'sale_amount' => 1500000,
+            'commission_rate' => 2.5,
+        ]);
+
+        $response = $this->postJson("/api/properties/{$property->id}/sold-feedback", [
+            'client_name' => $lead->client_name,
+            'client_phone' => $lead->client_phone,
+            'rating' => 5,
+            'feedback' => 'Very smooth and professional communication.',
+        ]);
+
+        $response
+            ->assertCreated()
+            ->assertJsonPath('lead.client_rating', 5)
+            ->assertJsonPath('lead.client_feedback', 'Very smooth and professional communication.');
+
+        $lead->refresh();
+
+        $this->assertSame(5, $lead->client_rating);
+        $this->assertSame('Very smooth and professional communication.', $lead->client_feedback);
+        $this->assertNotNull($lead->client_rated_at);
+    }
+
+    public function test_only_the_actual_buyer_can_rate_a_sold_property(): void
+    {
+        $sales = $this->makeSalesUser();
+        $property = $this->makeProperty($sales);
+        $lead = $this->makeLead($property, $sales, Lead::STATUS_NEW);
+
+        $lead->update([
+            'status' => Lead::STATUS_IN_PROGRESS,
+        ]);
+
+        $lead->update([
+            'status' => Lead::STATUS_SOLD,
+            'sale_amount' => 1500000,
+            'commission_rate' => 2.5,
+        ]);
+
+        $this->postJson("/api/properties/{$property->id}/sold-feedback", [
+            'client_name' => 'Someone Else',
+            'client_phone' => '01099999999',
+            'rating' => 2,
+            'feedback' => 'Trying to rate a sale that is not mine.',
+        ])
+            ->assertForbidden()
+            ->assertJsonPath('message', 'فقط المشتري المرتبط بالصفقة المكتملة يمكنه إرسال هذا التقييم.');
+
+        $lead->refresh();
+
+        $this->assertNull($lead->client_rating);
+        $this->assertNull($lead->client_feedback);
+        $this->assertNull($lead->client_rated_at);
+    }
+
+    public function test_property_details_include_saved_buyer_feedback_for_sold_property(): void
+    {
+        $sales = $this->makeSalesUser();
+        $property = $this->makeProperty($sales);
+        $lead = $this->makeLead($property, $sales, Lead::STATUS_NEW);
+
+        $lead->update([
+            'status' => Lead::STATUS_IN_PROGRESS,
+        ]);
+
+        $lead->update([
+            'status' => Lead::STATUS_SOLD,
+            'sale_amount' => 1500000,
+            'commission_rate' => 2.5,
+            'client_rating' => 4,
+            'client_feedback' => 'Communication was clear and respectful.',
+            'client_rated_at' => now(),
+        ]);
+
+        $this->getJson("/api/properties/{$property->id}")
+            ->assertOk()
+            ->assertJsonPath('sold_feedback.buyer_name', $lead->client_name)
+            ->assertJsonPath('sold_feedback.rating', 4)
+            ->assertJsonPath('sold_feedback.comment', 'Communication was clear and respectful.');
+    }
+
     public function test_sales_activity_route_tracks_property_events(): void
     {
         $sales = $this->makeSalesUser();

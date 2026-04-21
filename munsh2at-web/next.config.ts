@@ -1,12 +1,24 @@
 import path from "node:path";
 import type { NextConfig } from "next";
 
+const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "");
+const parsedApiBaseUrl = apiBaseUrl ? new URL(apiBaseUrl) : null;
+
+const apiRemotePattern = parsedApiBaseUrl
+  ? {
+      protocol: parsedApiBaseUrl.protocol.replace(":", "") as "http" | "https",
+      hostname: parsedApiBaseUrl.hostname,
+      port: parsedApiBaseUrl.port || undefined,
+    }
+  : null;
+
 const nextConfig: NextConfig = {
   turbopack: {
     root: path.resolve(__dirname),
   },
   images: {
     remotePatterns: [
+      ...(apiRemotePattern ? [apiRemotePattern] : []),
       {
         protocol: "http",
         hostname: "127.0.0.1",

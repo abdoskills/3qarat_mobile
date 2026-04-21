@@ -7,6 +7,13 @@ export type SalesContact = {
   email: string | null;
 };
 
+export type SoldFeedback = {
+  buyer_name: string;
+  rating: number | null;
+  comment: string | null;
+  rated_at: string | null;
+};
+
 export type Property = {
   id: number;
   title: string;
@@ -21,6 +28,7 @@ export type Property = {
   cover_image: string | null;
   image_urls: string[];
   sales_contact: SalesContact | null;
+  sold_feedback?: SoldFeedback | null;
 };
 
 export type LeadResponse = {

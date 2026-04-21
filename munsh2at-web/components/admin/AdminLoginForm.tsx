@@ -26,7 +26,7 @@ export function AdminLoginForm() {
     const body = await response.json().catch(() => null);
 
     if (!response.ok) {
-      setError(body?.message ?? "Login failed.");
+      setError(body?.message ?? "فشل تسجيل الدخول.");
       setLoading(false);
       return;
     }
@@ -38,19 +38,19 @@ export function AdminLoginForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       <label className="sales-field">
-        <span>Email</span>
+        <span>البريد الإلكتروني</span>
         <input value={email} onChange={(event) => setEmail(event.target.value)} type="email" required />
       </label>
 
       <label className="sales-field">
-        <span>Password</span>
+        <span>كلمة المرور</span>
         <input value={password} onChange={(event) => setPassword(event.target.value)} type="password" required />
       </label>
 
       {error && <p className="rounded-[1.25rem] border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">{error}</p>}
 
       <button type="submit" disabled={loading} className="sales-primary-button w-full disabled:cursor-not-allowed disabled:opacity-60">
-        {loading ? "Checking access..." : "Open Admin Dashboard"}
+        {loading ? "جاري التحقق..." : "دخول لوحة الإدارة"}
       </button>
     </form>
   );
