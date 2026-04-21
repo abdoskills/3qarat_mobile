@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
@@ -32,6 +31,12 @@ export function SalesPropertyForm() {
     setSubmitting(true);
     setError(null);
     setSuccess(null);
+
+    if (imageUrls.length === 0) {
+      setError("ارفع صورة واحدة على الأقل قبل إضافة العقار.");
+      setSubmitting(false);
+      return;
+    }
 
     try {
       await createSalesProperty({
@@ -76,6 +81,7 @@ export function SalesPropertyForm() {
     try {
       const uploadedUrls = await uploadSalesPropertyImages(files);
       setImageUrls((current) => [...current, ...uploadedUrls]);
+      setSuccess(`تم رفع ${uploadedUrls.length} صورة بنجاح.`);
     } catch (uploadError: unknown) {
       setError(uploadError instanceof Error ? uploadError.message : "تعذر رفع الصور.");
     } finally {
@@ -198,7 +204,12 @@ export function SalesPropertyForm() {
               <article key={url} className="overflow-hidden rounded-[1.4rem] border border-[rgba(31,41,55,0.08)] bg-white">
                 <div className="aspect-[4/3] bg-[rgba(248,246,240,0.65)]">
                   <div className="relative h-full w-full">
-                    <Image src={url} alt="معاينة صورة العقار" fill sizes="(max-width: 1280px) 50vw, 33vw" className="object-cover" />
+                    <img
+                      src={url}
+                      alt="معاينة صورة العقار"
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
                   </div>
                 </div>
                 <div className="flex items-center justify-between gap-3 p-3">

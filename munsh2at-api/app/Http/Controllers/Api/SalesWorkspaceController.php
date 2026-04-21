@@ -21,7 +21,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 
 class SalesWorkspaceController extends Controller
 {
@@ -433,16 +434,50 @@ class SalesWorkspaceController extends Controller
     {
         $this->authorizeStaff($request);
 
-        $validated = $request->validate([
-            'images' => ['required', 'array', 'min:1', 'max:10'],
-            'images.*' => ['required', 'image', 'max:5120'],
-        ]);
+        $images = $request->file('images');
+
+        if ($images === null) {
+            $images = $request->allFiles()['images[]'] ?? null;
+        }
+
+        if ($images instanceof UploadedFile) {
+            $images = [$images];
+        }
+
+        $validated = Validator::make(
+            ['images' => $images],
+            [
+                'images' => ['required', 'array', 'min:1', 'max:10'],
+                'images.*' => ['required', 'file', 'max:5120'],
+            ]
+        )->validate();
+
+        foreach ($validated['images'] as $index => $image) {
+            if (! $image instanceof UploadedFile) {
+                throw ValidationException::withMessages([
+                    "images.$index" => 'The selected file is invalid.',
+                ]);
+            }
+
+            $mimeType = strtolower((string) $image->getMimeType());
+            $clientMimeType = strtolower((string) $image->getClientMimeType());
+            $extension = strtolower((string) $image->getClientOriginalExtension());
+
+            $isImageMime = str_starts_with($mimeType, 'image/') || str_starts_with($clientMimeType, 'image/');
+            $isAllowedExtension = in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'svg'], true);
+
+            if (! $isImageMime && ! $isAllowedExtension) {
+                throw ValidationException::withMessages([
+                    "images.$index" => 'The selected file must be an image.',
+                ]);
+            }
+        }
 
         $imageUrls = collect($validated['images'])
             ->map(function (UploadedFile $image): string {
                 $path = $image->store('property-images', 'public');
 
-                return Storage::disk('public')->url($path);
+                return '/storage/'.$path;
             })
             ->values()
             ->all();

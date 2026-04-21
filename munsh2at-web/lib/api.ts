@@ -3,6 +3,7 @@ import { API_BASE_URL, REVALIDATE_SECONDS } from "@/lib/api-config";
 import { normalizeImageUrls, normalizePropertyImages } from "@/lib/image-url";
 const READ_REQUEST_TIMEOUT_MS = 10000;
 const WRITE_REQUEST_TIMEOUT_MS = 20000;
+const FILE_UPLOAD_REQUEST_TIMEOUT_MS = 120000;
 const ADMIN_WRITE_REQUEST_TIMEOUT_MS = 0;
 
 async function fetchWithTimeout(
@@ -266,7 +267,7 @@ export async function uploadSalesPropertyImages(files: File[]): Promise<string[]
   const response = await fetchWithTimeout("/api/sales/property-images", {
     method: "POST",
     body: formData,
-  }, WRITE_REQUEST_TIMEOUT_MS);
+  }, FILE_UPLOAD_REQUEST_TIMEOUT_MS);
 
   const body = await response.json().catch(() => null);
 
@@ -274,7 +275,13 @@ export async function uploadSalesPropertyImages(files: File[]): Promise<string[]
     throw new Error(body?.message || body?.errors?.images?.[0] || body?.errors?.["images.0"]?.[0] || "Failed to upload images.");
   }
 
-  return normalizeImageUrls(Array.isArray(body?.image_urls) ? body.image_urls : []);
+  const imageUrls = normalizeImageUrls(Array.isArray(body?.image_urls) ? body.image_urls : []);
+
+  if (imageUrls.length === 0) {
+    throw new Error("The upload finished, but no image links were returned.");
+  }
+
+  return imageUrls;
 }
 
 export async function getAdminUsers(authToken?: string): Promise<AdminUser[]> {
