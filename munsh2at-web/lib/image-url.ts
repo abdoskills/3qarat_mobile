@@ -45,6 +45,25 @@ export function normalizeImageUrls(urls: string[] | null | undefined): string[] 
     .filter((url): url is string => Boolean(url));
 }
 
+export function isOptimizerSafeImageUrl(url: string | null | undefined): boolean {
+  if (!url) {
+    return true;
+  }
+
+  try {
+    const parsedUrl = new URL(url, "http://localhost");
+    const hostname = parsedUrl.hostname;
+
+    return !(
+      hostname === "127.0.0.1" ||
+      hostname === "localhost" ||
+      hostname.endsWith(".local")
+    );
+  } catch {
+    return true;
+  }
+}
+
 export function normalizePropertyImages(property: Property): Property {
   const imageUrls = normalizeImageUrls(property.image_urls);
   const coverImage = normalizeImageUrl(property.cover_image) ?? imageUrls[0] ?? null;

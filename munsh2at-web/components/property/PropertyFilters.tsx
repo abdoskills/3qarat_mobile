@@ -14,7 +14,7 @@ export function PropertyFilters({
   onStatusChange,
 }: PropertyFiltersProps) {
   return (
-    <div className="glass-card grid gap-4 rounded-[2rem] p-5 md:grid-cols-[1.6fr_0.7fr]">
+    <div className="glass-card grid gap-4 rounded-[1.75rem] p-4 sm:p-5 md:grid-cols-[1.6fr_0.7fr]">
       <div>
         <label className="mb-2 block text-xs font-extrabold tracking-[0.18em] text-muted">بحث</label>
         <input

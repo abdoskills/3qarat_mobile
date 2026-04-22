@@ -25,7 +25,7 @@ export function PropertyListingClient({ properties }: { properties: Property[] }
   }, [properties, search, status]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       <PropertyFilters
         search={search}
         status={status}
@@ -34,16 +34,20 @@ export function PropertyListingClient({ properties }: { properties: Property[] }
       />
 
       {filteredProperties.length > 0 ? (
-        <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-5 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
           {filteredProperties.map((property) => (
             <PropertyCard key={property.id} property={property} />
           ))}
         </div>
       ) : (
-        <div className="glass-card rounded-[2rem] p-10 text-center">
+        <div className="glass-card rounded-[1.75rem] p-7 text-center sm:rounded-[2rem] sm:p-10">
           <p className="text-sm font-extrabold tracking-[0.18em] text-brand-strong">لا توجد نتائج</p>
-          <h3 className="mt-4 font-serif text-4xl text-foreground">لا توجد عقارات مطابقة لهذه الفلاتر حاليًا.</h3>
-          <p className="mt-3 text-muted">جرّب موقعًا آخر أو عد إلى عرض كل العقارات لاستكشاف كامل المخزون.</p>
+          <h3 className="mt-4 font-serif text-3xl leading-tight text-foreground sm:text-4xl">
+            لا توجد عقارات مطابقة لهذه الفلاتر حاليًا.
+          </h3>
+          <p className="mt-3 text-sm leading-7 text-muted sm:text-base">
+            جرّب موقعًا آخر أو عد إلى عرض كل العقارات لاستكشاف كامل المخزون.
+          </p>
         </div>
       )}
     </div>

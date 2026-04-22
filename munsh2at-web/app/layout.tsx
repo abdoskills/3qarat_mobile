@@ -31,7 +31,7 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl" className={`${display.variable} ${body.variable} antialiased`}>
       <body>
-        <div className="min-h-screen flex flex-col">
+        <div className="flex min-h-screen flex-col">
           <Header />
           <div className="flex-1">{children}</div>
           <Footer />

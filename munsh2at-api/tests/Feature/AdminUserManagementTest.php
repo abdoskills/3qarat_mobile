@@ -11,11 +11,15 @@ class AdminUserManagementTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_admin_can_list_all_users(): void
+    public function test_admin_can_list_manageable_users_but_not_super_admins(): void
     {
         $admin = $this->makeAdminUser();
         $sales = User::factory()->create([
             'role' => 'sales',
+            'is_active' => true,
+        ]);
+        $superAdmin = User::factory()->create([
+            'role' => 'super_admin',
             'is_active' => true,
         ]);
 
@@ -26,7 +30,8 @@ class AdminUserManagementTest extends TestCase
         $response
             ->assertOk()
             ->assertJsonFragment(['id' => $admin->id, 'email' => $admin->email])
-            ->assertJsonFragment(['id' => $sales->id, 'email' => $sales->email]);
+            ->assertJsonFragment(['id' => $sales->id, 'email' => $sales->email])
+            ->assertJsonMissing(['id' => $superAdmin->id, 'email' => $superAdmin->email]);
     }
 
     public function test_admin_can_create_a_sales_user(): void

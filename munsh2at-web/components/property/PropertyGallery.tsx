@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import Image from "next/image";
+import { useEffect, useMemo, useState } from "react";
 
-import { PROPERTY_PLACEHOLDER_IMAGE } from "@/lib/image-url";
+import { isOptimizerSafeImageUrl, PROPERTY_PLACEHOLDER_IMAGE } from "@/lib/image-url";
 
 type PropertyGalleryProps = {
   title: string;
@@ -18,28 +19,41 @@ export function PropertyGallery({ title, images, status, isSoldOut }: PropertyGa
   }, [images]);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [mainImageLoaded, setMainImageLoaded] = useState(false);
 
   const activeImage = selectedImage && galleryImages.includes(selectedImage)
     ? selectedImage
     : galleryImages[0];
 
   const resolvedActiveImage = failedImages[activeImage] ? PROPERTY_PLACEHOLDER_IMAGE : activeImage;
+  const activeImageIsOptimizerSafe = isOptimizerSafeImageUrl(resolvedActiveImage);
+
+  useEffect(() => {
+    setMainImageLoaded(false);
+  }, [resolvedActiveImage]);
 
   function markImageAsFailed(image: string) {
     setFailedImages((current) => (current[image] ? current : { ...current, [image]: true }));
   }
 
   return (
-    <div className="glass-card overflow-hidden rounded-[2.5rem]">
-      <div className="relative h-[24rem] md:h-[34rem]">
-        <img
+    <div className="glass-card overflow-hidden rounded-[1.75rem] sm:rounded-[2.5rem]">
+      <div className="relative h-[16rem] sm:h-[22rem] md:h-[28rem] lg:h-[34rem]">
+        {!mainImageLoaded && <div className="image-loading-surface absolute inset-0" aria-hidden="true" />}
+        <Image
+          key={resolvedActiveImage}
           src={resolvedActiveImage}
           alt={title}
+          fill
+          priority
+          unoptimized={!activeImageIsOptimizerSafe}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 70vw"
+          onLoad={() => setMainImageLoaded(true)}
           onError={() => markImageAsFailed(activeImage)}
-          className="h-full w-full object-cover"
+          className={`object-cover transition duration-500 ${mainImageLoaded ? "opacity-100" : "opacity-0"}`}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[rgba(31,22,12,0.74)] via-transparent to-transparent" />
-        <div className="absolute left-6 top-6">
+        <div className="absolute left-4 top-4 sm:left-6 sm:top-6">
           <span className={`status-badge ${status}`}>
             {isSoldOut ? "تم البيع" : "متاح"}
           </span>
@@ -47,9 +61,11 @@ export function PropertyGallery({ title, images, status, isSoldOut }: PropertyGa
       </div>
 
       {galleryImages.length > 1 && (
-        <div className="grid gap-4 p-6 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-3 p-4 sm:grid-cols-2 sm:gap-4 sm:p-6 xl:grid-cols-4">
           {galleryImages.map((image, index) => {
             const isActive = image === activeImage;
+            const thumbnailImage = failedImages[image] ? PROPERTY_PLACEHOLDER_IMAGE : image;
+            const thumbnailIsOptimizerSafe = isOptimizerSafeImageUrl(thumbnailImage);
 
             return (
               <button
@@ -64,12 +80,15 @@ export function PropertyGallery({ title, images, status, isSoldOut }: PropertyGa
                 aria-label={`عرض الصورة ${index + 1} بحجم كبير`}
                 aria-pressed={isActive}
               >
-                <img
-                  src={failedImages[image] ? PROPERTY_PLACEHOLDER_IMAGE : image}
+                <Image
+                  src={thumbnailImage}
                   alt={`${title} view ${index + 1}`}
-                  loading="lazy"
+                  fill
+                  unoptimized={!thumbnailIsOptimizerSafe}
+                  sizes="(max-width: 640px) 45vw, (max-width: 1280px) 22vw, 180px"
+                  loading={index < 2 ? "eager" : "lazy"}
                   onError={() => markImageAsFailed(image)}
-                  className={`h-full w-full object-cover transition duration-300 ${isActive ? "scale-[1.02]" : "group-hover:scale-105"}`}
+                  className={`object-cover transition duration-300 ${isActive ? "scale-[1.02]" : "group-hover:scale-105"}`}
                 />
                 <div className={`absolute inset-0 transition ${isActive ? "bg-[rgba(31,22,12,0.08)]" : "bg-[rgba(31,22,12,0.22)] group-hover:bg-[rgba(31,22,12,0.08)]"}`} />
               </button>

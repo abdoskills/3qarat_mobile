@@ -9,16 +9,23 @@ use App\Models\User;
 use App\Support\SalesWorkspaceToken;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class AdminUserController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $this->authorizeAdmin($request);
+        $actor = $this->authorizeAdmin($request);
 
-        $users = User::query()
+        $query = User::query()
             ->select(['id', 'name', 'email', 'phone', 'role', 'is_active', 'created_at'])
-            ->latest()
+            ->latest();
+
+        if (! $actor->isSuperAdmin()) {
+            $query->where('role', '!=', 'super_admin');
+        }
+
+        $users = $query
             ->get()
             ->map(fn (User $user): array => [
                 'id' => $user->id,
@@ -47,7 +54,7 @@ class AdminUserController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'] ?? null,
-            'password' => $validated['password'],
+            'password' => Hash::make($validated['password']),
             'role' => $validated['role'],
             'is_active' => $validated['is_active'] ?? true,
         ]);
@@ -75,7 +82,7 @@ class AdminUserController extends Controller
         ];
 
         if (filled($validated['password'] ?? null)) {
-            $payload['password'] = $validated['password'];
+            $payload['password'] = Hash::make($validated['password']);
         }
 
         $user->update($payload);

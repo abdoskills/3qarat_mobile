@@ -10,13 +10,21 @@ type Props = {
 };
 
 type Drafts = Record<number, AdminUser & { password?: string }>;
+type CreateUserForm = {
+  name: string;
+  email: string;
+  phone: string;
+  password: string;
+  role: "admin" | "sales";
+  is_active: boolean;
+};
 
-const emptyForm = {
+const emptyForm: CreateUserForm = {
   name: "",
   email: "",
   phone: "",
   password: "",
-  role: "sales" as const,
+  role: "sales",
   is_active: true,
 };
 
@@ -190,29 +198,35 @@ export function AdminUsersManager({ initialUsers }: Props) {
         <div className="mt-6 space-y-4">
           {users.map((user) => {
             const draft = drafts[user.id] ?? { ...user, password: "" };
+            const isProtectedUser = user.role === "super_admin";
 
             return (
               <article key={user.id} className="rounded-[1.5rem] border border-[rgba(31,41,55,0.08)] bg-white p-5">
+                {isProtectedUser && (
+                  <div className="mb-4 rounded-[1.25rem] border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
+                    Super admin accounts are protected and cannot be edited from this workspace.
+                  </div>
+                )}
                 <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
                   <label className="sales-field">
                     <span>Name</span>
-                    <input value={draft.name} onChange={(event) => updateDraft(user.id, "name", event.target.value)} />
+                    <input value={draft.name} onChange={(event) => updateDraft(user.id, "name", event.target.value)} disabled={isProtectedUser} />
                   </label>
                   <label className="sales-field">
                     <span>Email</span>
-                    <input value={draft.email} onChange={(event) => updateDraft(user.id, "email", event.target.value)} type="email" />
+                    <input value={draft.email} onChange={(event) => updateDraft(user.id, "email", event.target.value)} type="email" disabled={isProtectedUser} />
                   </label>
                   <label className="sales-field">
                     <span>Phone</span>
-                    <input value={draft.phone ?? ""} onChange={(event) => updateDraft(user.id, "phone", event.target.value)} />
+                    <input value={draft.phone ?? ""} onChange={(event) => updateDraft(user.id, "phone", event.target.value)} disabled={isProtectedUser} />
                   </label>
                   <label className="sales-field">
                     <span>New Password</span>
-                    <input value={draft.password ?? ""} onChange={(event) => updateDraft(user.id, "password", event.target.value)} type="password" placeholder="Leave blank to keep" />
+                    <input value={draft.password ?? ""} onChange={(event) => updateDraft(user.id, "password", event.target.value)} type="password" placeholder="Leave blank to keep" disabled={isProtectedUser} />
                   </label>
                   <label className="sales-field">
                     <span>Role</span>
-                    <select value={draft.role} onChange={(event) => updateDraft(user.id, "role", event.target.value)}>
+                    <select value={draft.role} onChange={(event) => updateDraft(user.id, "role", event.target.value)} disabled={isProtectedUser}>
                       <option value="sales">Sales</option>
                       <option value="admin">Admin</option>
                       {draft.role === "super_admin" && <option value="super_admin">Super Admin</option>}
@@ -223,6 +237,7 @@ export function AdminUsersManager({ initialUsers }: Props) {
                     <select
                       value={draft.is_active ? "active" : "inactive"}
                       onChange={(event) => updateDraft(user.id, "is_active", event.target.value === "active")}
+                      disabled={isProtectedUser}
                     >
                       <option value="active">Active</option>
                       <option value="inactive">Inactive</option>
@@ -239,10 +254,10 @@ export function AdminUsersManager({ initialUsers }: Props) {
                     <button
                       type="button"
                       onClick={() => handleSave(user.id)}
-                      disabled={savingId === user.id}
+                      disabled={savingId === user.id || isProtectedUser}
                       className="sales-primary-button disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      {savingId === user.id ? "Saving..." : "Save Changes"}
+                      {isProtectedUser ? "Protected Account" : savingId === user.id ? "Saving..." : "Save Changes"}
                     </button>
                   </div>
                 </div>

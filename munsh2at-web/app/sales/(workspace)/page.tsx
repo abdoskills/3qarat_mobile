@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { DealTable } from "@/components/sales/DealTable";
-import { getSalesDashboard, REVALIDATE_SECONDS } from "@/lib/api";
+import { getSalesDashboard } from "@/lib/api";
 
 export const metadata: Metadata = {
   title: "لوحة المبيعات | منشآت العقارية",
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export const dynamic = "force-dynamic";
-export const revalidate = REVALIDATE_SECONDS;
+export const revalidate = 300;
 
 const currency = new Intl.NumberFormat("en-EG", {
   style: "currency",

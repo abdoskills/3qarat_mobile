@@ -1,8 +1,8 @@
 import { PropertyListingClient } from "@/components/property/PropertyListingClient";
 import { demoProperties } from "@/lib/demo-data";
-import { getProperties, REVALIDATE_SECONDS } from "@/lib/api";
+import { getProperties } from "@/lib/api";
 
-export const revalidate = REVALIDATE_SECONDS;
+export const revalidate = 300;
 
 export default async function PropertiesPage() {
   let properties = demoProperties;

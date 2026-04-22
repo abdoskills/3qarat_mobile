@@ -45,11 +45,11 @@ function RatingStar({ active, size = "h-8 w-8" }: { active: boolean; size?: stri
 
 function RatingPreview({ name, rating, comment, title }: { name: string; rating: number; comment: string | null; title: string }) {
   return (
-    <div className="rounded-[1.6rem] border border-emerald-200 bg-emerald-50/80 p-5">
+    <div className="rounded-[1.4rem] border border-emerald-200 bg-emerald-50/80 p-4 sm:rounded-[1.6rem] sm:p-5">
       <p className="text-xs font-extrabold tracking-[0.18em] text-emerald-700">{title}</p>
       <div className="mt-3 flex items-center justify-between gap-4">
         <div>
-          <p className="text-lg font-bold text-foreground">{name}</p>
+          <p className="text-base font-bold text-foreground sm:text-lg">{name}</p>
           <p className="text-sm text-muted">رأي المشتري في التواصل</p>
         </div>
         <p className="text-sm font-semibold text-emerald-700">{ratingLabels[rating]}</p>
@@ -163,9 +163,9 @@ export default function LeadForm({ propertyId, propertyStatus, salesContact, sol
   }
 
   return (
-    <div className="glass-card rounded-[2rem] p-7">
-      <p className="eyebrow">{isSoldOut ? "العقار مباع" : "Speak to the team"}</p>
-      <h2 className="section-title mt-4 text-4xl text-foreground">
+    <div className="glass-card rounded-[1.75rem] p-5 sm:rounded-[2rem] sm:p-7">
+      <p className="eyebrow">{isSoldOut ? "العقار مباع" : "تواصل مع الفريق"}</p>
+      <h2 className="section-title mt-4 text-3xl text-foreground sm:text-4xl">
         {isSoldOut ? "العقار تم بيعه" : "اطلب المزيد من التفاصيل"}
       </h2>
       <p className="mt-3 text-sm leading-7 text-muted">
@@ -175,9 +175,9 @@ export default function LeadForm({ propertyId, propertyStatus, salesContact, sol
       </p>
 
       {salesContact && (
-        <div className="mt-6 rounded-[1.6rem] bg-surface-strong/70 p-5">
+        <div className="mt-6 rounded-[1.4rem] bg-surface-strong/70 p-4 sm:rounded-[1.6rem] sm:p-5">
           <p className="text-xs font-extrabold tracking-[0.18em] text-brand-strong">بيانات مسؤول المبيعات</p>
-          <p className="mt-3 text-lg font-bold text-foreground">{salesContact.name}</p>
+          <p className="mt-3 text-base font-bold text-foreground sm:text-lg">{salesContact.name}</p>
           {salesContact.phone && <p className="text-sm text-muted">{salesContact.phone}</p>}
           {salesContact.email && <p className="text-sm text-muted">{salesContact.email}</p>}
         </div>
@@ -194,7 +194,7 @@ export default function LeadForm({ propertyId, propertyStatus, salesContact, sol
             />
           )}
 
-          <div className="rounded-[1.6rem] border border-danger/20 bg-danger/8 p-5 text-sm leading-7 text-danger">
+          <div className="rounded-[1.4rem] border border-danger/20 bg-danger/8 p-4 text-sm leading-7 text-danger sm:rounded-[1.6rem] sm:p-5">
             لا يمكن إدخال بيانات جديدة أو إرسال استفسار لهذا العقار بعد الآن. إذا كنت تبحث عن عقار مشابه، يمكنك التواصل هاتفيًا مع مسؤول المبيعات لمعرفة الفرص القريبة منه.
           </div>
 
@@ -203,15 +203,15 @@ export default function LeadForm({ propertyId, propertyStatus, salesContact, sol
               اتصل بمسؤول المبيعات
             </a>
           ) : (
-            <div className="rounded-[1.6rem] border border-border bg-white/70 p-5 text-sm text-muted">
+            <div className="rounded-[1.4rem] border border-border bg-white/70 p-4 text-sm text-muted sm:rounded-[1.6rem] sm:p-5">
               لا يوجد رقم هاتف مباشر متاح حاليًا لمسؤول المبيعات.
             </div>
           )}
 
           {!visibleRating && (
-            <div className="rounded-[1.6rem] border border-[rgba(184,137,31,0.2)] bg-[rgba(248,246,240,0.82)] p-5">
+            <div className="rounded-[1.4rem] border border-[rgba(184,137,31,0.2)] bg-[rgba(248,246,240,0.82)] p-4 sm:rounded-[1.6rem] sm:p-5">
               <p className="text-xs font-extrabold tracking-[0.18em] text-brand-strong">إذا كنت المشتري</p>
-              <h3 className="mt-3 text-xl font-bold text-foreground">قيّم تجربة التواصل بعد البيع</h3>
+              <h3 className="mt-3 text-lg font-bold text-foreground sm:text-xl">قيّم تجربة التواصل بعد البيع</h3>
               <p className="mt-2 text-sm leading-7 text-muted">
                 هذا التقييم مخصص فقط للشخص الذي اشترى العقار بالفعل. يجب أن يطابق الاسم ورقم الهاتف بيانات الصفقة المباعة.
               </p>
@@ -241,7 +241,7 @@ export default function LeadForm({ propertyId, propertyStatus, salesContact, sol
 
                 <div>
                   <label className="mb-3 block text-xs font-extrabold tracking-[0.18em] text-muted">التقييم</label>
-                  <div className="flex items-center gap-1" dir="ltr">
+                  <div className="flex flex-wrap items-center gap-1" dir="ltr">
                     {[1, 2, 3, 4, 5].map((value) => (
                       <button
                         key={value}
