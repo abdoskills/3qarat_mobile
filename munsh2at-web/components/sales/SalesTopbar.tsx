@@ -10,19 +10,19 @@ export function SalesTopbar() {
         </div>
 
         <div className="flex flex-wrap gap-3">
-          <Link href="/sales" className="sales-pill-link">
+          <Link href="/sales" prefetch className="sales-pill-link">
             الرئيسية
           </Link>
-          <Link href="/sales/apartments/new" className="sales-pill-link">
+          <Link href="/sales/apartments/new" prefetch className="sales-pill-link">
             إضافة عقار
           </Link>
-          <Link href="/sales/properties" className="sales-pill-link">
+          <Link href="/sales/properties" prefetch className="sales-pill-link">
             العقارات
           </Link>
-          <Link href="/sales/activity" className="sales-pill-link">
+          <Link href="/sales/activity" prefetch className="sales-pill-link">
             النشاط
           </Link>
-          <Link href="/sales/reports/monthly" className="sales-pill-link">
+          <Link href="/sales/reports/monthly" prefetch className="sales-pill-link">
             التقرير الشهري
           </Link>
         </div>

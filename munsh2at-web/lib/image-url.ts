@@ -1,6 +1,8 @@
 import { API_BASE_URL } from "@/lib/api-config";
 import { Property } from "@/types/api";
 
+export const PROPERTY_PLACEHOLDER_IMAGE = "/property-placeholder.svg";
+
 function joinWithApiBase(path: string): string {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   return `${API_BASE_URL}${normalizedPath}`;

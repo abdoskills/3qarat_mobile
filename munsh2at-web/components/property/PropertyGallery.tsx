@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 
+import { PROPERTY_PLACEHOLDER_IMAGE } from "@/lib/image-url";
+
 type PropertyGalleryProps = {
   title: string;
   images: string[];
@@ -10,21 +12,32 @@ type PropertyGalleryProps = {
 };
 
 export function PropertyGallery({ title, images, status, isSoldOut }: PropertyGalleryProps) {
-  const galleryImages = useMemo(() => images.filter(Boolean), [images]);
+  const galleryImages = useMemo(() => {
+    const validImages = images.filter(Boolean);
+    return validImages.length > 0 ? validImages : [PROPERTY_PLACEHOLDER_IMAGE];
+  }, [images]);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
-
-  if (galleryImages.length === 0) {
-    return null;
-  }
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
   const activeImage = selectedImage && galleryImages.includes(selectedImage)
     ? selectedImage
     : galleryImages[0];
 
+  const resolvedActiveImage = failedImages[activeImage] ? PROPERTY_PLACEHOLDER_IMAGE : activeImage;
+
+  function markImageAsFailed(image: string) {
+    setFailedImages((current) => (current[image] ? current : { ...current, [image]: true }));
+  }
+
   return (
     <div className="glass-card overflow-hidden rounded-[2.5rem]">
       <div className="relative h-[24rem] md:h-[34rem]">
-        <img src={activeImage} alt={title} className="h-full w-full object-cover" />
+        <img
+          src={resolvedActiveImage}
+          alt={title}
+          onError={() => markImageAsFailed(activeImage)}
+          className="h-full w-full object-cover"
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-[rgba(31,22,12,0.74)] via-transparent to-transparent" />
         <div className="absolute left-6 top-6">
           <span className={`status-badge ${status}`}>
@@ -52,9 +65,10 @@ export function PropertyGallery({ title, images, status, isSoldOut }: PropertyGa
                 aria-pressed={isActive}
               >
                 <img
-                  src={image}
+                  src={failedImages[image] ? PROPERTY_PLACEHOLDER_IMAGE : image}
                   alt={`${title} view ${index + 1}`}
                   loading="lazy"
+                  onError={() => markImageAsFailed(image)}
                   className={`h-full w-full object-cover transition duration-300 ${isActive ? "scale-[1.02]" : "group-hover:scale-105"}`}
                 />
                 <div className={`absolute inset-0 transition ${isActive ? "bg-[rgba(31,22,12,0.08)]" : "bg-[rgba(31,22,12,0.22)] group-hover:bg-[rgba(31,22,12,0.08)]"}`} />

@@ -14,6 +14,8 @@ Route::post('/properties/{property}/sold-feedback', [LeadController::class, 'sto
 
 Route::post('/sales-auth/login', [SalesWorkspaceAuthController::class, 'login']);
 Route::get('/sales-dashboard', [SalesWorkspaceController::class, 'dashboard']);
+Route::get('/sales-properties-list', [SalesWorkspaceController::class, 'propertiesList']);
+Route::get('/sales-activity-feed', [SalesWorkspaceController::class, 'activityFeed']);
 Route::get('/sales-monthly-summary', [SalesWorkspaceController::class, 'monthlySummary']);
 Route::post('/sales-properties', [SalesWorkspaceController::class, 'storeProperty']);
 Route::post('/sales-property-images', [SalesWorkspaceController::class, 'uploadPropertyImages']);

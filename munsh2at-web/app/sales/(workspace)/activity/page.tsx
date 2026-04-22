@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { getSalesDashboard } from "@/lib/api";
+import { getSalesActivityFeed } from "@/lib/api";
 
 export const metadata: Metadata = {
   title: "نشاط المبيعات | منشآت العقارية",
@@ -25,10 +25,10 @@ function formatDate(value: string | null) {
 
 export default async function SalesActivityPage() {
   const token = (await cookies()).get("sales_workspace_token")?.value;
-  let dashboard;
+  let activityFeed;
 
   try {
-    dashboard = await getSalesDashboard(token);
+    activityFeed = await getSalesActivityFeed(token);
   } catch (error) {
     if (error instanceof Error && /unauthorized|missing sales auth token/i.test(error.message)) {
       redirect("/sales/login");
@@ -50,7 +50,7 @@ export default async function SalesActivityPage() {
           <span>التاريخ</span>
         </div>
         <div className="divide-y divide-[rgba(31,41,55,0.08)] bg-white">
-          {dashboard.property_activity.map((activity) => (
+          {activityFeed.map((activity) => (
             <div key={activity.id} className="grid grid-cols-[1fr_1fr_0.9fr_0.8fr] gap-4 px-4 py-4 text-sm">
               <p className="font-semibold text-neutral-900">{activity.property_title ?? "نشاط عقار"}</p>
               <p className="text-neutral-700">{activity.visitor_name ?? activity.visitor_phone ?? "زائر"}</p>

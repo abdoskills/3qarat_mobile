@@ -1,7 +1,7 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
 
 import { createSalesProperty, uploadSalesPropertyImages } from "@/lib/api";
 
@@ -16,15 +16,29 @@ const initialState = {
   description: "",
 };
 
+type PendingPreview = {
+  id: string;
+  url: string;
+  name: string;
+};
+
 export function SalesPropertyForm() {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [form, setForm] = useState(initialState);
   const [imageUrls, setImageUrls] = useState<string[]>([]);
+  const [pendingPreviews, setPendingPreviews] = useState<PendingPreview[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [uploadingImages, setUploadingImages] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  useEffect(() => {
+    router.prefetch("/sales");
+    router.prefetch("/sales/properties");
+    router.prefetch("/sales/activity");
+    router.prefetch("/sales/reports/monthly");
+  }, [router]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -53,6 +67,10 @@ export function SalesPropertyForm() {
 
       setForm(initialState);
       setImageUrls([]);
+      setPendingPreviews((current) => {
+        current.forEach((item) => URL.revokeObjectURL(item.url));
+        return [];
+      });
       setSuccess("تمت إضافة العقار.");
       router.push("/sales");
     } catch (submissionError: unknown) {
@@ -74,6 +92,13 @@ export function SalesPropertyForm() {
       return;
     }
 
+    const previews = files.map((file, index) => ({
+      id: `${file.name}-${file.size}-${index}-${Date.now()}`,
+      url: URL.createObjectURL(file),
+      name: file.name,
+    }));
+
+    setPendingPreviews(previews);
     setUploadingImages(true);
     setError(null);
     setSuccess(null);
@@ -85,7 +110,10 @@ export function SalesPropertyForm() {
     } catch (uploadError: unknown) {
       setError(uploadError instanceof Error ? uploadError.message : "تعذر رفع الصور.");
     } finally {
+      previews.forEach((item) => URL.revokeObjectURL(item.url));
+      setPendingPreviews([]);
       setUploadingImages(false);
+
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
@@ -120,6 +148,21 @@ export function SalesPropertyForm() {
     event.preventDefault();
     void uploadFiles(files);
   }
+
+  const displayItems = [
+    ...imageUrls.map((url) => ({
+      key: url,
+      url,
+      name: url.split("/").pop() ?? "image",
+      pending: false,
+    })),
+    ...pendingPreviews.map((preview) => ({
+      key: preview.id,
+      url: preview.url,
+      name: preview.name,
+      pending: true,
+    })),
+  ];
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
@@ -166,7 +209,7 @@ export function SalesPropertyForm() {
             <p className="text-sm text-neutral-500">اسحب الصور هنا أو الصقها أو اضغط لاختيار الملفات.</p>
           </div>
           <div className="rounded-full border border-[rgba(31,41,55,0.08)] bg-[rgba(248,246,240,0.92)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">
-            {imageUrls.length} مرفوع
+            {displayItems.length} مرفوع
           </div>
         </div>
 
@@ -198,29 +241,38 @@ export function SalesPropertyForm() {
           <span className="mt-2 text-sm text-neutral-500">JPG و PNG و WEBP حتى 5 ميجابايت للصورة</span>
         </button>
 
-        {imageUrls.length > 0 && (
+        {displayItems.length > 0 && (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {imageUrls.map((url) => (
-              <article key={url} className="overflow-hidden rounded-[1.4rem] border border-[rgba(31,41,55,0.08)] bg-white">
+            {displayItems.map((item) => (
+              <article key={item.key} className="overflow-hidden rounded-[1.4rem] border border-[rgba(31,41,55,0.08)] bg-white">
                 <div className="aspect-[4/3] bg-[rgba(248,246,240,0.65)]">
                   <div className="relative h-full w-full">
                     <img
-                      src={url}
+                      src={item.url}
                       alt="معاينة صورة العقار"
                       loading="lazy"
                       className="h-full w-full object-cover"
                     />
+                    {item.pending && (
+                      <div className="absolute inset-0 flex items-end bg-[rgba(31,41,55,0.12)] p-3">
+                        <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-black text-neutral-700">
+                          جاري الرفع...
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
                 <div className="flex items-center justify-between gap-3 p-3">
-                  <p className="truncate text-xs text-neutral-500">{url.split("/").pop()}</p>
-                  <button
-                    type="button"
-                    onClick={() => removeImage(url)}
-                    className="sales-mini-button sales-mini-button-danger shrink-0"
-                  >
-                    حذف
-                  </button>
+                  <p className="truncate text-xs text-neutral-500">{item.name}</p>
+                  {!item.pending && (
+                    <button
+                      type="button"
+                      onClick={() => removeImage(item.url)}
+                      className="sales-mini-button sales-mini-button-danger shrink-0"
+                    >
+                      حذف
+                    </button>
+                  )}
                 </div>
               </article>
             ))}

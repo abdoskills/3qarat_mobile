@@ -1,10 +1,11 @@
-import { AdminUser, LeadResponse, Property, SalesDashboardResponse, SalesMonthlySummaryResponse } from "@/types/api";
+import { AdminUser, LeadResponse, Property, SalesActivityFeedResponse, SalesDashboardResponse, SalesMonthlySummaryResponse, SalesPropertiesListResponse, SalesWorkspaceActivity, SalesWorkspaceProperty } from "@/types/api";
 import { API_BASE_URL, REVALIDATE_SECONDS } from "@/lib/api-config";
 import { normalizeImageUrls, normalizePropertyImages } from "@/lib/image-url";
 const READ_REQUEST_TIMEOUT_MS = 10000;
 const WRITE_REQUEST_TIMEOUT_MS = 20000;
 const FILE_UPLOAD_REQUEST_TIMEOUT_MS = 120000;
 const ADMIN_WRITE_REQUEST_TIMEOUT_MS = 0;
+const PUBLIC_READ_REVALIDATE_SECONDS = 15;
 
 async function fetchWithTimeout(
   input: string,
@@ -46,7 +47,7 @@ async function fetchWithTimeout(
 
 export async function getProperties(): Promise<Property[]> {
   const response = await fetchWithTimeout(`${API_BASE_URL}/api/properties`, {
-    cache: "no-store",
+    next: { revalidate: PUBLIC_READ_REVALIDATE_SECONDS },
   }, READ_REQUEST_TIMEOUT_MS);
 
   if (response.status === 404) {
@@ -72,7 +73,7 @@ export async function getProperties(): Promise<Property[]> {
 
 export async function getProperty(id: string): Promise<Property | null> {
   const response = await fetchWithTimeout(`${API_BASE_URL}/api/properties/${id}`, {
-    cache: "no-store",
+    next: { revalidate: PUBLIC_READ_REVALIDATE_SECONDS },
   }, READ_REQUEST_TIMEOUT_MS);
 
   if (response.status === 404) {
@@ -172,6 +173,76 @@ export async function getSalesDashboard(authToken?: string): Promise<SalesDashbo
   }
 
   return body as SalesDashboardResponse;
+}
+
+export async function getSalesPropertiesList(authToken?: string): Promise<SalesWorkspaceProperty[]> {
+  if (!authToken) {
+    throw new Error("Missing sales auth token.");
+  }
+
+  const response = await fetchWithTimeout(`${API_BASE_URL}/api/sales-properties-list`, {
+    cache: "no-store",
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${authToken}`,
+    },
+  });
+
+  const rawBody = await response.text();
+  let body: SalesPropertiesListResponse | Record<string, unknown> | null = null;
+
+  try {
+    body = rawBody ? JSON.parse(rawBody) as SalesPropertiesListResponse : null;
+  } catch {
+    body = null;
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      (typeof body === "object" && body !== null && "message" in body && typeof body.message === "string" && body.message) ||
+      rawBody ||
+      `Failed to load sales properties (HTTP ${response.status}).`,
+    );
+  }
+
+  return Array.isArray((body as SalesPropertiesListResponse | null)?.properties)
+    ? (body as SalesPropertiesListResponse).properties
+    : [];
+}
+
+export async function getSalesActivityFeed(authToken?: string): Promise<SalesWorkspaceActivity[]> {
+  if (!authToken) {
+    throw new Error("Missing sales auth token.");
+  }
+
+  const response = await fetchWithTimeout(`${API_BASE_URL}/api/sales-activity-feed`, {
+    cache: "no-store",
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${authToken}`,
+    },
+  });
+
+  const rawBody = await response.text();
+  let body: SalesActivityFeedResponse | Record<string, unknown> | null = null;
+
+  try {
+    body = rawBody ? JSON.parse(rawBody) as SalesActivityFeedResponse : null;
+  } catch {
+    body = null;
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      (typeof body === "object" && body !== null && "message" in body && typeof body.message === "string" && body.message) ||
+      rawBody ||
+      `Failed to load sales activity (HTTP ${response.status}).`,
+    );
+  }
+
+  return Array.isArray((body as SalesActivityFeedResponse | null)?.property_activity)
+    ? (body as SalesActivityFeedResponse).property_activity
+    : [];
 }
 
 export async function getSalesMonthlySummary(authToken: string | undefined, month: string): Promise<SalesMonthlySummaryResponse> {

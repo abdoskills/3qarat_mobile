@@ -5,10 +5,10 @@ import { PropertyGallery } from "@/components/property/PropertyGallery";
 import { PropertyActivityTracker } from "@/components/sales/PropertyActivityTracker";
 import { getProperty, REVALIDATE_SECONDS } from "@/lib/api";
 import { demoProperties } from "@/lib/demo-data";
+import { PROPERTY_PLACEHOLDER_IMAGE } from "@/lib/image-url";
 
 import LeadForm from "./LeadForm";
 
-export const dynamic = "force-dynamic";
 export const revalidate = REVALIDATE_SECONDS;
 
 export default async function PropertyPage({ params }: { params: Promise<{ id: string }> }) {
@@ -21,7 +21,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ id: s
 
   const images = property.image_urls.length > 0
     ? property.image_urls
-    : [property.cover_image ?? "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80"];
+    : [property.cover_image ?? PROPERTY_PLACEHOLDER_IMAGE];
   const isSoldOut = property.status === "sold_out";
 
   return (

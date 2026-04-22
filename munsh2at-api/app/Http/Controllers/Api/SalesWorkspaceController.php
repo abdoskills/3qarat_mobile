@@ -30,9 +30,19 @@ class SalesWorkspaceController extends Controller
 
     private const DASHBOARD_CACHE_TTL_SECONDS = 120;
 
+    private const PROPERTIES_CACHE_KEY = 'api.sales-workspace.properties-list';
+
+    private const PROPERTIES_CACHE_TTL_SECONDS = 120;
+
+    private const ACTIVITY_CACHE_KEY = 'api.sales-workspace.activity-feed';
+
+    private const ACTIVITY_CACHE_TTL_SECONDS = 120;
+
     public static function flushDashboardCache(): void
     {
         Cache::forget(self::DASHBOARD_CACHE_KEY);
+        Cache::forget(self::PROPERTIES_CACHE_KEY);
+        Cache::forget(self::ACTIVITY_CACHE_KEY);
     }
 
     public function dashboard(Request $request): JsonResponse
@@ -387,6 +397,82 @@ class SalesWorkspaceController extends Controller
                 ])
                 ->values()
                 ->all(),
+        ]);
+    }
+
+    public function propertiesList(Request $request): JsonResponse
+    {
+        $this->authorizeStaff($request);
+
+        $payload = Cache::remember(
+            self::PROPERTIES_CACHE_KEY,
+            now()->addSeconds(self::PROPERTIES_CACHE_TTL_SECONDS),
+            function (): array {
+                return Property::query()
+                    ->select($this->existingColumns('properties', [
+                        'id',
+                        'title',
+                        'price',
+                        'location',
+                        'status',
+                        'sales_id',
+                        'created_at',
+                    ]))
+                    ->with(['sales:id,name'])
+                    ->latest()
+                    ->get()
+                    ->map(fn (Property $property): array => [
+                        'id' => $property->id,
+                        'title' => $property->title,
+                        'price' => (float) $property->price,
+                        'location' => $property->location,
+                        'status' => $property->status,
+                        'sales_name' => $property->sales?->name,
+                        'created_at' => $property->created_at?->toISOString(),
+                    ])
+                    ->values()
+                    ->all();
+            }
+        );
+
+        return response()->json([
+            'properties' => $payload,
+        ]);
+    }
+
+    public function activityFeed(Request $request): JsonResponse
+    {
+        $this->authorizeStaff($request);
+
+        $payload = Cache::remember(
+            self::ACTIVITY_CACHE_KEY,
+            now()->addSeconds(self::ACTIVITY_CACHE_TTL_SECONDS),
+            function (): array {
+                if (! Schema::hasTable('property_activities')) {
+                    return [];
+                }
+
+                return PropertyActivity::query()
+                    ->with(['property:id,title'])
+                    ->latest()
+                    ->limit(50)
+                    ->get()
+                    ->map(fn (PropertyActivity $item): array => [
+                        'id' => $item->id,
+                        'event_type' => $item->event_type,
+                        'property_title' => $item->property?->title,
+                        'visitor_name' => $item->visitor_name,
+                        'visitor_phone' => $item->visitor_phone,
+                        'happened_at' => $item->created_at?->toISOString(),
+                        'meta' => $item->meta ?? [],
+                    ])
+                    ->values()
+                    ->all();
+            }
+        );
+
+        return response()->json([
+            'property_activity' => $payload,
         ]);
     }
 

@@ -1,3 +1,8 @@
+"use client";
+
+import { useState } from "react";
+
+import { PROPERTY_PLACEHOLDER_IMAGE } from "@/lib/image-url";
 import { Property } from "@/types/api";
 
 import { TrackedPropertyLink } from "./TrackedPropertyLink";
@@ -9,7 +14,8 @@ type PropertyCardProps = {
 };
 
 export function PropertyCard({ property, featured = false }: PropertyCardProps) {
-  const image = property.cover_image ?? property.image_urls[0] ?? "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80";
+  const image = property.cover_image ?? property.image_urls[0] ?? PROPERTY_PLACEHOLDER_IMAGE;
+  const [currentImage, setCurrentImage] = useState(image);
 
   return (
     <TrackedPropertyLink
@@ -21,9 +27,10 @@ export function PropertyCard({ property, featured = false }: PropertyCardProps) 
     >
       <div className={`relative ${featured ? "h-[23rem]" : "h-64"}`}>
         <img
-          src={image}
+          src={currentImage}
           alt={property.title}
           loading="lazy"
+          onError={() => setCurrentImage(PROPERTY_PLACEHOLDER_IMAGE)}
           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[rgba(31,22,12,0.8)] via-[rgba(31,22,12,0.12)] to-transparent" />

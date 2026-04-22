@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { getSalesDashboard } from "@/lib/api";
+import { getSalesPropertiesList } from "@/lib/api";
 
 export const metadata: Metadata = {
   title: "العقارات | منشآت العقارية",
@@ -31,10 +31,10 @@ const currency = new Intl.NumberFormat("en-EG", {
 
 export default async function SalesPropertiesPage() {
   const token = (await cookies()).get("sales_workspace_token")?.value;
-  let dashboard;
+  let properties;
 
   try {
-    dashboard = await getSalesDashboard(token);
+    properties = await getSalesPropertiesList(token);
   } catch (error) {
     if (error instanceof Error && /unauthorized|missing sales auth token/i.test(error.message)) {
       redirect("/sales/login");
@@ -51,7 +51,7 @@ export default async function SalesPropertiesPage() {
           <h2 className="mt-3 font-serif text-4xl font-semibold text-neutral-900">مخزون فريق المبيعات</h2>
         </div>
         <div className="rounded-full border border-[rgba(31,41,55,0.08)] bg-[rgba(248,246,240,0.92)] px-4 py-2 text-sm font-semibold text-neutral-500">
-          {dashboard.properties.length} عقار
+          {properties.length} عقار
         </div>
       </div>
 
@@ -64,7 +64,7 @@ export default async function SalesPropertiesPage() {
           <span>تاريخ الإضافة</span>
         </div>
         <div className="divide-y divide-[rgba(31,41,55,0.08)] bg-white">
-          {dashboard.properties.map((property) => (
+          {properties.map((property) => (
             <div key={property.id} className="grid grid-cols-[1.1fr_1fr_0.9fr_0.8fr_0.8fr] gap-4 px-4 py-4 text-sm">
               <p className="font-semibold text-neutral-900">{property.title}</p>
               <p className="text-neutral-700">{property.location ?? "الموقع غير محدد"}</p>

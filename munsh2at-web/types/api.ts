@@ -139,6 +139,14 @@ export type SalesWorkspaceProperty = {
   created_at: string | null;
 };
 
+export type SalesActivityFeedResponse = {
+  property_activity: SalesWorkspaceActivity[];
+};
+
+export type SalesPropertiesListResponse = {
+  properties: SalesWorkspaceProperty[];
+};
+
 export type SalesMonthlySummaryResponse = {
   period: {
     month: string;

@@ -30,6 +30,7 @@ export function SalesWorkspaceNav() {
           <Link
             key={item.href}
             href={item.href}
+            prefetch
             className="flex items-center gap-3 rounded-[1.25rem] border border-transparent px-4 py-3 text-sm font-semibold text-neutral-700 transition hover:border-[rgba(31,41,55,0.08)] hover:bg-[rgba(248,246,240,0.9)] hover:text-neutral-950"
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(31,41,55,0.08)] bg-[rgba(248,246,240,0.92)] text-xs font-black text-neutral-500">
