@@ -1,0 +1,44 @@
+# OS/editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.zed/
+.cursor/
+
+# Local credentials that are not part of app environment
+auth.json
+
+# Dependencies
+node_modules/
+vendor/
+
+# Logs and runtime output
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+munsh2at-web/.logs/
+
+# Frontend builds
+.next/
+out/
+build/
+coverage/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+
+# Laravel backend local/build artifacts
+.phpunit.result.cache
+.phpunit.cache/
+munsh2at-api/public/build/
+munsh2at-api/public/hot
+munsh2at-api/public/storage/
+munsh2at-api/storage/*.key
+munsh2at-api/storage/pail/
+munsh2at-api/test-local.sqlite*
+_ide_helper.php
+Homestead.json
+Homestead.yaml

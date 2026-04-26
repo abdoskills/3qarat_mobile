@@ -18,7 +18,7 @@ return new class extends Migration
             }
         });
 
-        f (Schema::hasColumn('leads', 'status')) {
+        if (Schema::hasColumn('leads', 'status')) {
             Schema::table('leads', function (Blueprint $table) {
                 $table->string('status')->default('new')->change();
             });
