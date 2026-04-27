@@ -60,7 +60,7 @@ class AdminUserController extends Controller
         ]);
 
         return response()->json([
-            'message' => 'User created successfully.',
+            'message' => 'تم إنشاء المستخدم بنجاح.',
             'user' => $this->formatUser($user),
         ], 201);
     }
@@ -88,7 +88,7 @@ class AdminUserController extends Controller
         $user->update($payload);
 
         return response()->json([
-            'message' => 'User updated successfully.',
+            'message' => 'تم تحديث المستخدم بنجاح.',
             'user' => $this->formatUser($user->refresh()),
         ]);
     }
@@ -105,7 +105,7 @@ class AdminUserController extends Controller
     private function ensureRoleCanBeManaged(User $actor, string $role): void
     {
         if ($role === 'super_admin' && ! $actor->isSuperAdmin()) {
-            abort(403, 'Only super admins can manage super admin accounts.');
+            abort(403, 'فقط الإدارة العليا يمكنها إدارة حسابات الإدارة العليا.');
         }
     }
 

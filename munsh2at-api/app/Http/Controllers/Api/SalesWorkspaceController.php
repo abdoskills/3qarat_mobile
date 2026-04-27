@@ -511,7 +511,7 @@ class SalesWorkspaceController extends Controller
         self::flushDashboardCache();
 
         return response()->json([
-            'message' => 'Apartment added successfully.',
+            'message' => 'تم إضافة العقار بنجاح.',
             'property' => new PropertyResource($property),
         ], 201);
     }
@@ -569,7 +569,7 @@ class SalesWorkspaceController extends Controller
             ->all();
 
         return response()->json([
-            'message' => 'Images uploaded successfully.',
+            'message' => 'تم رفع الصور بنجاح.',
             'image_urls' => $imageUrls,
         ], 201);
     }
@@ -589,7 +589,7 @@ class SalesWorkspaceController extends Controller
         self::flushDashboardCache();
 
         return response()->json([
-            'message' => 'Deal updated successfully.',
+            'message' => 'تم تحديث الصفقة بنجاح.',
         ]);
     }
 
