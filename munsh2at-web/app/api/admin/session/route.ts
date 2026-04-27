@@ -34,6 +34,12 @@ export async function POST(request: Request) {
     path: "/",
     secure: false,
   });
+  cookieStore.set("sales_workspace_token", payload.token, {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    secure: false,
+  });
 
   return NextResponse.json({
     user: payload.user,
@@ -43,6 +49,7 @@ export async function POST(request: Request) {
 export async function DELETE() {
   const cookieStore = await cookies();
   cookieStore.delete("admin_workspace_token");
+  cookieStore.delete("sales_workspace_token");
 
   return NextResponse.json({
     message: "Logged out.",

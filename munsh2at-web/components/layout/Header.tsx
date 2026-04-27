@@ -6,6 +6,7 @@ import { useState } from "react";
 const navItems = [
   { href: "/", label: "الرئيسية" },
   { href: "/properties", label: "العقارات" },
+  { href: "/account/profile", label: "حسابي" },
   { href: "/sales", label: "المبيعات" },
   { href: "/admin", label: "الإدارة" },
   { href: "/about", label: "من نحن" },
@@ -21,11 +22,11 @@ export function Header() {
         <div className="flex items-center justify-between gap-3">
           <Link href="/" className="flex min-w-0 items-center gap-3" onClick={() => setMenuOpen(false)}>
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-lg shadow-brand/20 sm:h-11 sm:w-11">
-              <span className="font-serif text-xl font-semibold sm:text-2xl">M</span>
+              <span className="text-xl font-semibold sm:text-2xl">م</span>
             </div>
             <div className="min-w-0">
-              <p className="truncate font-serif text-xl font-semibold leading-none text-foreground sm:text-2xl">منشآت</p>
-              <p className="text-[0.62rem] tracking-[0.22em] text-muted sm:text-[0.68rem]">العقارية</p>
+              <p className="truncate text-xl font-semibold leading-none text-foreground sm:text-2xl">منشآت</p>
+              <p className="text-[0.68rem] text-muted">العقارية</p>
             </div>
           </Link>
 
@@ -38,11 +39,8 @@ export function Header() {
           </nav>
 
           <div className="hidden items-center gap-3 md:flex">
-            <Link href="/admin" className="button-secondary">
-              لوحة الإدارة
-            </Link>
-            <Link href="/sales" className="button-secondary">
-              لوحة المبيعات
+            <Link href="/account/profile" className="button-secondary">
+              حسابي
             </Link>
             <Link href="/contact" className="button-primary">
               تواصل مع المبيعات
@@ -74,15 +72,6 @@ export function Header() {
                 </Link>
               ))}
             </nav>
-
-            <div className="mt-4 grid gap-2 sm:grid-cols-2">
-              <Link href="/admin" className="button-secondary w-full" onClick={() => setMenuOpen(false)}>
-                لوحة الإدارة
-              </Link>
-              <Link href="/sales" className="button-secondary w-full" onClick={() => setMenuOpen(false)}>
-                لوحة المبيعات
-              </Link>
-            </div>
 
             <Link href="/contact" className="button-primary mt-3 w-full" onClick={() => setMenuOpen(false)}>
               تواصل مع المبيعات

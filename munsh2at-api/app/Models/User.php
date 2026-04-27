@@ -62,6 +62,11 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(Lead::class, 'assigned_to');
     }
 
+    public function clientLeads(): HasMany
+    {
+        return $this->hasMany(Lead::class, 'client_user_id');
+    }
+
     public function isAdmin(): bool
     {
         return in_array($this->role, ['admin', 'super_admin'], true);
@@ -75,6 +80,11 @@ class User extends Authenticatable implements FilamentUser
     public function isSales(): bool
     {
         return $this->role === 'sales';
+    }
+
+    public function isClient(): bool
+    {
+        return $this->role === 'client';
     }
 
     public function canAccessPanel(Panel $panel): bool

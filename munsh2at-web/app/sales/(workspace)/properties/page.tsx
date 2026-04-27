@@ -30,7 +30,8 @@ const currency = new Intl.NumberFormat("en-EG", {
 });
 
 export default async function SalesPropertiesPage() {
-  const token = (await cookies()).get("sales_workspace_token")?.value;
+  const cookieStore = await cookies();
+  const token = cookieStore.get("sales_workspace_token")?.value ?? cookieStore.get("admin_workspace_token")?.value;
   let properties;
 
   try {

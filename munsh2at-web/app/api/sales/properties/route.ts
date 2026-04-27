@@ -4,7 +4,8 @@ import { NextResponse } from "next/server";
 import { API_BASE_URL } from "@/lib/api";
 
 export async function POST(request: Request) {
-  const token = (await cookies()).get("sales_workspace_token")?.value;
+  const cookieStore = await cookies();
+  const token = cookieStore.get("sales_workspace_token")?.value ?? cookieStore.get("admin_workspace_token")?.value;
 
   if (!token) {
     return NextResponse.json({ message: "Unauthorized." }, { status: 401 });

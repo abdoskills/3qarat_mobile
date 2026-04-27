@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AdminUserController;
+use App\Http\Controllers\Api\ClientAccountController;
 use App\Http\Controllers\Api\LeadController;
 use App\Http\Controllers\Api\PropertyController;
 use App\Http\Controllers\Api\SalesWorkspaceAuthController;
@@ -11,6 +12,10 @@ Route::get('/properties', [PropertyController::class, 'index']);
 Route::get('/properties/{id}', [PropertyController::class, 'show']);
 Route::post('/leads', [LeadController::class, 'store']);
 Route::post('/properties/{property}/sold-feedback', [LeadController::class, 'storeSoldFeedback']);
+
+Route::post('/client-auth/register', [ClientAccountController::class, 'register']);
+Route::post('/client-auth/login', [ClientAccountController::class, 'login']);
+Route::get('/client-auth/profile', [ClientAccountController::class, 'profile']);
 
 Route::post('/sales-auth/login', [SalesWorkspaceAuthController::class, 'login']);
 Route::get('/sales-dashboard', [SalesWorkspaceController::class, 'dashboard']);

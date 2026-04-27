@@ -3,8 +3,7 @@ import { IBM_Plex_Sans_Arabic, Noto_Kufi_Arabic } from "next/font/google";
 
 import "./globals.css";
 
-import { Footer } from "@/components/layout/Footer";
-import { Header } from "@/components/layout/Header";
+import { AppChrome } from "@/components/layout/AppChrome";
 
 const display = Noto_Kufi_Arabic({
   variable: "--font-display",
@@ -31,11 +30,7 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl" className={`${display.variable} ${body.variable} antialiased`}>
       <body>
-        <div className="flex min-h-screen flex-col">
-          <Header />
-          <div className="flex-1">{children}</div>
-          <Footer />
-        </div>
+        <AppChrome>{children}</AppChrome>
       </body>
     </html>
   );

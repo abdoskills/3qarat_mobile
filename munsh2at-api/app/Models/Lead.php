@@ -51,6 +51,11 @@ class Lead extends Model
         return $this->belongsTo(User::class, 'assigned_to');
     }
 
+    public function clientUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'client_user_id');
+    }
+
     public function audits(): HasMany
     {
         return $this->hasMany(LeadAudit::class)->latest();

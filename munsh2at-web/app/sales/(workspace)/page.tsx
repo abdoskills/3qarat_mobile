@@ -32,7 +32,8 @@ function formatDate(value: string | null) {
 }
 
 export default async function SalesPage() {
-  const token = (await cookies()).get("sales_workspace_token")?.value;
+  const cookieStore = await cookies();
+  const token = cookieStore.get("sales_workspace_token")?.value ?? cookieStore.get("admin_workspace_token")?.value;
   let dashboard;
 
   try {

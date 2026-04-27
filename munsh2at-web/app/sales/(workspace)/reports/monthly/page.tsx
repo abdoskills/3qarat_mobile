@@ -45,7 +45,8 @@ export default async function MonthlySalesReportPage({
   const month = typeof params.month === "string" && /^\d{4}-\d{2}$/.test(params.month)
     ? params.month
     : formatMonthInput(today);
-  const token = (await cookies()).get("sales_workspace_token")?.value;
+  const cookieStore = await cookies();
+  const token = cookieStore.get("sales_workspace_token")?.value ?? cookieStore.get("admin_workspace_token")?.value;
   let report;
 
   try {

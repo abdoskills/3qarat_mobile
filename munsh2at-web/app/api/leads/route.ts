@@ -1,14 +1,17 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 
 import { API_BASE_URL } from "@/lib/api";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
+    const token = (await cookies()).get("client_account_token")?.value;
     const response = await fetch(`${API_BASE_URL}/api/leads`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify(body),
     });

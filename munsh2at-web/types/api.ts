@@ -42,6 +42,12 @@ export type LeadResponse = {
   assigned_sales_name: string | null;
   assigned_sales_phone: string | null;
   status: string;
+  client_rating?: number | null;
+  client_feedback?: string | null;
+  client_rated_at?: string | null;
+  contacted_at?: string | null;
+  closed_at?: string | null;
+  created_at?: string | null;
 };
 
 export type SalesDashboardSummary = {

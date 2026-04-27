@@ -8,7 +8,10 @@ use App\Http\Requests\StoreLeadRequest;
 use App\Http\Resources\LeadResource;
 use App\Models\Lead;
 use App\Models\Property;
+use App\Models\User;
 use App\Notifications\NewLeadAssignedNotification;
+use App\Support\ClientAccountToken;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -19,10 +22,12 @@ class LeadController extends Controller
         $validated = $request->validated();
 
         $property = Property::with('sales')->findOrFail($validated['property_id']);
+        $clientUser = $this->resolveClientUser($request, $validated['client_phone']);
 
         $lead = Lead::create([
             'client_name' => $validated['client_name'],
             'client_phone' => $validated['client_phone'],
+            'client_user_id' => $clientUser?->id,
             'client_note' => $validated['client_note'] ?? null,
             'property_id' => $property->id,
             'assigned_to' => $property->sales_id,
@@ -105,5 +110,20 @@ class LeadController extends Controller
     protected function normalizePhone(string $value): string
     {
         return preg_replace('/\D+/', '', $value) ?? $value;
+    }
+
+    protected function resolveClientUser(Request $request, string $phone): ?User
+    {
+        $tokenUser = ClientAccountToken::resolveUser($request->bearerToken());
+
+        if ($tokenUser instanceof User) {
+            return $tokenUser;
+        }
+
+        return User::query()
+            ->where('role', 'client')
+            ->where('is_active', true)
+            ->where('phone', $phone)
+            ->first();
     }
 }
