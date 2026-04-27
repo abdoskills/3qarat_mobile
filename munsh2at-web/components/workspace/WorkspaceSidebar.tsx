@@ -38,7 +38,7 @@ export function WorkspaceSidebar({ role }: WorkspaceSidebarProps) {
 
   return (
     <aside className="rounded-[1.25rem] border border-[rgba(44,44,44,0.08)] bg-white p-3 shadow-[0_18px_45px_rgba(15,23,42,0.06)] lg:rounded-[1.5rem] lg:p-4 lg:min-h-[calc(100vh-2rem)]">
-      <div className="flex items-center justify-between gap-3 lg:hidden">
+      <div className="workspace-sidebar-mobile-head flex items-center justify-between gap-3 lg:hidden">
         <div className="min-w-0">
           <p className="text-[0.68rem] font-black text-neutral-500">منشآت العقارية</p>
           <h2 className="truncate text-lg font-semibold text-neutral-900">{title}</h2>
@@ -46,13 +46,13 @@ export function WorkspaceSidebar({ role }: WorkspaceSidebarProps) {
         <WorkspaceLogoutButton role={role} />
       </div>
 
-      <div className="hidden rounded-[1.1rem] border border-dashed border-[rgba(31,41,55,0.18)] bg-[linear-gradient(180deg,#ffffff,#faf8f3)] p-4 lg:block">
+      <div className="workspace-sidebar-desktop-card hidden rounded-[1.1rem] border border-dashed border-[rgba(31,41,55,0.18)] bg-[linear-gradient(180deg,#ffffff,#faf8f3)] p-4 lg:block">
         <p className="text-xs font-black text-neutral-500">منشآت العقارية</p>
         <h2 className="mt-2 text-2xl font-semibold text-neutral-900">{title}</h2>
         <p className="mt-2 text-sm leading-6 text-neutral-500">{subtitle}</p>
       </div>
 
-      <nav className="mt-3 flex gap-2 overflow-x-auto pb-1 lg:mt-4 lg:grid lg:grid-cols-1 lg:overflow-visible lg:pb-0">
+      <nav className="workspace-sidebar-nav mt-3 flex gap-2 overflow-x-auto pb-1 lg:mt-4 lg:grid lg:grid-cols-1 lg:overflow-visible lg:pb-0">
         {links.map((item) => {
           const isActive = pathname === item.href || (item.href !== "/sales" && item.href !== "/admin" && pathname.startsWith(item.href));
 
@@ -77,7 +77,7 @@ export function WorkspaceSidebar({ role }: WorkspaceSidebarProps) {
         })}
       </nav>
 
-      <div className="mt-4 hidden lg:block">
+      <div className="workspace-sidebar-desktop-logout mt-4 hidden lg:block">
         <WorkspaceLogoutButton role={role} />
       </div>
     </aside>

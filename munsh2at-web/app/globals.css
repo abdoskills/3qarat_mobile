@@ -565,3 +565,70 @@ select {
     padding: 0.9rem 1.4rem;
   }
 }
+
+@media (hover: none) and (pointer: coarse) {
+  .workspace-root {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 1rem !important;
+    padding-inline: 0.75rem !important;
+  }
+
+  .workspace-sidebar-shell {
+    position: static !important;
+    top: auto !important;
+  }
+
+  .workspace-sidebar-mobile-head {
+    display: flex !important;
+  }
+
+  .workspace-sidebar-desktop-card,
+  .workspace-sidebar-desktop-logout {
+    display: none !important;
+  }
+
+  .workspace-sidebar-nav {
+    display: flex !important;
+    grid-template-columns: none !important;
+    overflow-x: auto !important;
+    padding-bottom: 0.25rem !important;
+  }
+
+  .workspace-sidebar-nav a {
+    flex-shrink: 0;
+  }
+
+  .workspace-root .sales-sheet {
+    border-radius: 1.35rem !important;
+    padding: 1rem !important;
+  }
+
+  .workspace-summary-grid,
+  .workspace-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .workspace-summary-grid article,
+  .workspace-metrics-grid article {
+    min-width: 0;
+    padding: 1rem !important;
+  }
+
+  .workspace-summary-grid p,
+  .workspace-metrics-grid p {
+    overflow-wrap: anywhere;
+  }
+
+  .workspace-summary-grid p:last-child,
+  .workspace-metrics-grid p:last-child {
+    font-size: clamp(1.45rem, 6vw, 2.2rem) !important;
+    line-height: 1.15 !important;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) and (max-width: 520px) {
+  .workspace-summary-grid,
+  .workspace-metrics-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}

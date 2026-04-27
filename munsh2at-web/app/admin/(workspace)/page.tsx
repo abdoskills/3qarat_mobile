@@ -83,7 +83,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
     <div className="space-y-6">
       <section className="sales-sheet">
         <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="workspace-summary-grid grid gap-4 sm:grid-cols-2">
             {summaryCards.map((card) => (
               <article key={card.label} className="rounded-[1.5rem] border border-[rgba(31,41,55,0.08)] bg-[rgba(248,246,240,0.95)] p-5">
                 <p className="text-xs font-black uppercase tracking-[0.18em] text-neutral-500">{card.label}</p>
@@ -93,7 +93,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           </div>
         </div>
 
-        <div className="mt-6 grid gap-4 md:grid-cols-4">
+        <div className="workspace-metrics-grid mt-6 grid gap-4 md:grid-cols-4">
           {[
             { label: "قيمة المبيعات", value: formatCurrency(dashboard.summary.sold_value) },
             { label: "العمولة", value: formatCurrency(dashboard.summary.commission_value) },

@@ -13,6 +13,19 @@ const apiRemotePattern = parsedApiBaseUrl
   : null;
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: [
+    "127.0.0.1",
+    "localhost",
+    "64.226.78.50",
+  ],
+  async rewrites() {
+    return [
+      {
+        source: "/storage/:path*",
+        destination: `${apiBaseUrl ?? "http://127.0.0.1:8000"}/storage/:path*`,
+      },
+    ];
+  },
   turbopack: {
     root: path.resolve(__dirname),
   },
@@ -27,6 +40,10 @@ const nextConfig: NextConfig = {
       {
         protocol: "http",
         hostname: "localhost",
+      },
+      {
+        protocol: "http",
+        hostname: "64.226.78.50",
       },
       {
         protocol: "https",

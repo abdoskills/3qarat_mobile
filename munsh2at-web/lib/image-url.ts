@@ -5,7 +5,11 @@ export const PROPERTY_PLACEHOLDER_IMAGE = "/property-placeholder.svg";
 
 function joinWithApiBase(path: string): string {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  return `${API_BASE_URL}${normalizedPath}`;
+  return normalizedPath.startsWith("/storage/") ? normalizedPath : `${API_BASE_URL}${normalizedPath}`;
+}
+
+function shouldUseApiBase(hostname: string): boolean {
+  return hostname === "127.0.0.1" || hostname === "localhost" || hostname.endsWith(".local");
 }
 
 export function normalizeImageUrl(url: string | null | undefined): string | null {
@@ -21,7 +25,22 @@ export function normalizeImageUrl(url: string | null | undefined): string | null
 
   if (
     trimmedUrl.startsWith("http://") ||
-    trimmedUrl.startsWith("https://") ||
+    trimmedUrl.startsWith("https://")
+  ) {
+    try {
+      const parsedUrl = new URL(trimmedUrl);
+
+      if (shouldUseApiBase(parsedUrl.hostname) && parsedUrl.pathname.startsWith("/storage/")) {
+        return parsedUrl.pathname;
+      }
+    } catch {
+      return trimmedUrl;
+    }
+
+    return trimmedUrl;
+  }
+
+  if (
     trimmedUrl.startsWith("data:") ||
     trimmedUrl.startsWith("blob:")
   ) {
@@ -52,13 +71,7 @@ export function isOptimizerSafeImageUrl(url: string | null | undefined): boolean
 
   try {
     const parsedUrl = new URL(url, "http://localhost");
-    const hostname = parsedUrl.hostname;
-
-    return !(
-      hostname === "127.0.0.1" ||
-      hostname === "localhost" ||
-      hostname.endsWith(".local")
-    );
+    return !shouldUseApiBase(parsedUrl.hostname);
   } catch {
     return true;
   }
