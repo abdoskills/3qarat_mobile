@@ -16,7 +16,7 @@ class SalesPipelineChart extends ChartWidget
 
     public function getHeading(): string
     {
-        return 'Pipeline Breakdown';
+        return 'توزيع مسار الصفقات';
     }
 
     protected function getData(): array
@@ -39,7 +39,7 @@ class SalesPipelineChart extends ChartWidget
         return [
             'datasets' => [
                 [
-                    'label' => 'Leads',
+                    'label' => 'الصفقات',
                     'data' => [
                         $counts['new'],
                         $counts['in_progress'],
@@ -49,7 +49,7 @@ class SalesPipelineChart extends ChartWidget
                     'backgroundColor' => ['#94a3b8', '#f59e0b', '#22c55e', '#ef4444'],
                 ],
             ],
-            'labels' => ['New', 'In Progress', 'Sold', 'Lost'],
+            'labels' => ['جديد', 'قيد المتابعة', 'تم البيع', 'مفقود'],
         ];
     }
 

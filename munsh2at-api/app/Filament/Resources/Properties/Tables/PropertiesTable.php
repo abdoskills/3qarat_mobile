@@ -30,21 +30,29 @@ class PropertiesTable
                     'sales:id,name',
                 ]))
             ->columns([
-                TextColumn::make('title')->sortable()->searchable(),
-                TextColumn::make('price')->money('EGP')->sortable(),
+                TextColumn::make('title')->label('العقار')->sortable()->searchable(),
+                TextColumn::make('price')
+                    ->label('السعر')
+                    ->formatStateUsing(fn ($state): string => $state !== null ? number_format((float) $state, 2).' جنيه' : '-')
+                    ->sortable(),
                 BadgeColumn::make('status')
+                    ->label('الحالة')
+                    ->formatStateUsing(fn (string $state): string => [
+                        Property::STATUS_AVAILABLE => 'متاح',
+                        Property::STATUS_SOLD_OUT => 'مباع',
+                    ][$state] ?? $state)
                     ->colors([
                         'success' => Property::STATUS_AVAILABLE,
                         'danger' => Property::STATUS_SOLD_OUT,
                     ]),
-                TextColumn::make('sales.name')->label('Assigned To'),
-                TextColumn::make('location')->toggleable(),
+                TextColumn::make('sales.name')->label('مسؤول المبيعات'),
+                TextColumn::make('location')->label('الموقع')->toggleable(),
             ])
             ->filters([
                 SelectFilter::make('status')
                     ->options([
-                        Property::STATUS_AVAILABLE => 'Available',
-                        Property::STATUS_SOLD_OUT => 'Sold Out',
+                        Property::STATUS_AVAILABLE => 'متاح',
+                        Property::STATUS_SOLD_OUT => 'مباع',
                     ]),
             ])
             ->recordActions([

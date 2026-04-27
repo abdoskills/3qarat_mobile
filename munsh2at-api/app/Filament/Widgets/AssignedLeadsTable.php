@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 class AssignedLeadsTable extends TableWidget
 {
-    protected static ?string $heading = 'Priority Leads';
+    protected static ?string $heading = 'الصفقات ذات الأولوية';
 
     protected static bool $isLazy = true;
 
@@ -26,15 +26,23 @@ class AssignedLeadsTable extends TableWidget
             ->defaultSort('created_at', 'desc')
             ->columns([
                 Tables\Columns\TextColumn::make('client_name')
+                    ->label('اسم العميل')
                     ->searchable()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('property.title')
-                    ->label('Property')
+                    ->label('العقار')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('assignedSales.name')
-                    ->label('Assigned To')
+                    ->label('مسؤول المبيعات')
                     ->toggleable(isToggledHiddenByDefault: ! $this->isAdmin()),
                 Tables\Columns\BadgeColumn::make('status')
+                    ->label('الحالة')
+                    ->formatStateUsing(fn (string $state): string => [
+                        Lead::STATUS_NEW => 'جديد',
+                        Lead::STATUS_IN_PROGRESS => 'قيد المتابعة',
+                        Lead::STATUS_SOLD => 'تم البيع',
+                        Lead::STATUS_LOST => 'مفقود',
+                    ][$state] ?? $state)
                     ->colors([
                         'gray' => Lead::STATUS_NEW,
                         'warning' => Lead::STATUS_IN_PROGRESS,
@@ -43,11 +51,11 @@ class AssignedLeadsTable extends TableWidget
                     ]),
                 Tables\Columns\TextColumn::make('created_at')
                     ->since()
-                    ->label('Received'),
+                    ->label('تاريخ الاستلام'),
             ])
             ->actions([
                 Action::make('openPipeline')
-                    ->label('Open Pipeline')
+                    ->label('فتح المسار')
                     ->icon('heroicon-m-arrow-right')
                     ->url(fn (Lead $record): string => "/admin/leads/{$record->id}/edit"),
             ])

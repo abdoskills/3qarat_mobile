@@ -17,35 +17,44 @@ class UsersTable
         return $table
             ->columns([
                 TextColumn::make('name')
+                    ->label('الاسم')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('email')
+                    ->label('البريد الإلكتروني')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('phone')
+                    ->label('رقم الهاتف')
                     ->toggleable(),
                 TextColumn::make('role')
+                    ->label('الصلاحية')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => str_replace('_', ' ', ucfirst($state))),
+                    ->formatStateUsing(fn (string $state): string => [
+                        'super_admin' => 'إدارة عليا',
+                        'admin' => 'إدارة',
+                        'sales' => 'مبيعات',
+                        'client' => 'عميل',
+                    ][$state] ?? $state),
                 IconColumn::make('is_active')
-                    ->label('Active')
+                    ->label('نشط')
                     ->boolean(),
                 TextColumn::make('created_at')
-                    ->label('Created')
+                    ->label('تاريخ الإنشاء')
                     ->dateTime('d M Y'),
             ])
             ->filters([
                 SelectFilter::make('role')
                     ->options([
-                        'super_admin' => 'Super Admin',
-                        'admin' => 'Admin',
-                        'sales' => 'Sales',
+                        'super_admin' => 'إدارة عليا',
+                        'admin' => 'إدارة',
+                        'sales' => 'مبيعات',
                     ]),
                 SelectFilter::make('is_active')
-                    ->label('Status')
+                    ->label('الحالة')
                     ->options([
-                        1 => 'Active',
-                        0 => 'Inactive',
+                        1 => 'نشط',
+                        0 => 'غير نشط',
                     ]),
             ])
             ->recordActions([

@@ -21,20 +21,20 @@ class PropertySoldNotification extends Notification
 
     public function toDatabase(object $notifiable): array
     {
-        $propertyTitle = $this->lead->property?->title ?? 'a property';
-        $salesName = $this->lead->assignedSales?->name ?? 'a sales agent';
-        $saleAmount = $this->lead->sale_amount !== null ? number_format((float) $this->lead->sale_amount, 2).' EGP' : 'not recorded';
-        $commissionRate = $this->lead->commission_rate !== null ? number_format((float) $this->lead->commission_rate, 2).'%' : 'not recorded';
-        $commissionValue = $this->lead->commission_value !== null ? number_format((float) $this->lead->commission_value, 2).' EGP' : 'not recorded';
+        $propertyTitle = $this->lead->property?->title ?? 'عقار';
+        $salesName = $this->lead->assignedSales?->name ?? 'مسؤول مبيعات';
+        $saleAmount = $this->lead->sale_amount !== null ? number_format((float) $this->lead->sale_amount, 2).' جنيه' : 'غير مسجل';
+        $commissionRate = $this->lead->commission_rate !== null ? number_format((float) $this->lead->commission_rate, 2).'%' : 'غير مسجل';
+        $commissionValue = $this->lead->commission_value !== null ? number_format((float) $this->lead->commission_value, 2).' جنيه' : 'غير مسجل';
 
         return FilamentNotification::make()
-            ->title('Property marked as sold')
-            ->body("{$propertyTitle} was closed by {$salesName}. Sale: {$saleAmount}. Rate: {$commissionRate}. Commission: {$commissionValue}.")
+            ->title('تم تسجيل العقار كمباع')
+            ->body("تم إغلاق {$propertyTitle} بواسطة {$salesName}. قيمة البيع: {$saleAmount}. نسبة العمولة: {$commissionRate}. قيمة العمولة: {$commissionValue}.")
             ->icon('heroicon-o-check-badge')
             ->success()
             ->actions([
                 Action::make('reviewLead')
-                    ->label('Review deal')
+                    ->label('مراجعة الصفقة')
                     ->button()
                     ->url(LeadResource::getUrl('edit', ['record' => $this->lead])),
             ])

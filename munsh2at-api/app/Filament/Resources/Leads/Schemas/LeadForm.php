@@ -18,37 +18,44 @@ class LeadForm
         return $schema
             ->components([
                 TextInput::make('client_name')
+                    ->label('اسم العميل')
                     ->required()
                     ->maxLength(255),
                 TextInput::make('client_phone')
+                    ->label('رقم هاتف العميل')
                     ->required()
                     ->maxLength(20),
                 Select::make('property_id')
+                    ->label('العقار')
                     ->relationship('property', 'title')
                     ->searchable()
                     ->disabled(fn () => auth()->user() instanceof User && auth()->user()->isSales())
                     ->required(),
                 Select::make('assigned_to')
+                    ->label('مسؤول المبيعات')
                     ->relationship('assignedSales', 'name')
                     ->searchable()
                     ->disabled(fn () => auth()->user() instanceof User && auth()->user()->isSales()),
                 Select::make('status')
+                    ->label('الحالة')
                     ->options([
-                        Lead::STATUS_NEW => 'New',
-                        Lead::STATUS_IN_PROGRESS => 'In Progress',
-                        Lead::STATUS_SOLD => 'Sold',
-                        Lead::STATUS_LOST => 'Lost',
+                        Lead::STATUS_NEW => 'جديد',
+                        Lead::STATUS_IN_PROGRESS => 'قيد المتابعة',
+                        Lead::STATUS_SOLD => 'تم البيع',
+                        Lead::STATUS_LOST => 'مفقود',
                     ])
                     ->live()
                     ->default(Lead::STATUS_NEW)
                     ->required(),
                 TextInput::make('sale_amount')
+                    ->label('قيمة البيع')
                     ->numeric()
-                    ->prefix('EGP')
+                    ->suffix('جنيه')
                     ->required(fn (Get $get): bool => $get('status') === Lead::STATUS_SOLD)
                     ->visible(fn (Get $get): bool => $get('status') === Lead::STATUS_SOLD)
                     ->minValue(0),
                 TextInput::make('commission_rate')
+                    ->label('نسبة العمولة')
                     ->numeric()
                     ->suffix('%')
                     ->required(fn (Get $get): bool => $get('status') === Lead::STATUS_SOLD)
@@ -56,7 +63,7 @@ class LeadForm
                     ->minValue(0)
                     ->maxValue(100),
                 Placeholder::make('commission_value_preview')
-                    ->label('Commission Value')
+                    ->label('قيمة العمولة')
                     ->visible(fn (Get $get): bool => $get('status') === Lead::STATUS_SOLD)
                     ->content(function (Get $get): string {
                         $saleAmount = (float) ($get('sale_amount') ?? 0);
@@ -65,12 +72,14 @@ class LeadForm
                             ? round(($saleAmount * $commissionRate) / 100, 2)
                             : 0;
 
-                        return number_format($commissionValue, 2).' EGP';
+                        return number_format($commissionValue, 2).' جنيه';
                     }),
                 Textarea::make('client_note')
+                    ->label('ملاحظة العميل')
                     ->rows(3)
                     ->disabled(fn () => auth()->user() instanceof User && auth()->user()->isSales()),
                 Textarea::make('sales_note')
+                    ->label('ملاحظة المبيعات')
                     ->rows(4),
             ]);
     }

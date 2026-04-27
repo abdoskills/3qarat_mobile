@@ -17,8 +17,8 @@ export default async function ProtectedSalesLayout({
   }
 
   return (
-    <main className="sales-workspace-shell min-h-screen py-4" dir="rtl">
-      <div className="shell grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
+    <main className="sales-workspace-shell min-h-screen py-3 sm:py-4" dir="rtl">
+      <div className="mx-auto grid w-full max-w-none gap-4 px-3 sm:px-4 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-5 xl:px-6 2xl:px-8">
         <div className="print:hidden lg:sticky lg:top-4 lg:self-start">
           <WorkspaceSidebar role="sales" />
         </div>

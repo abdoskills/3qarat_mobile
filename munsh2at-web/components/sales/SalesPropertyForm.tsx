@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 
 import { createSalesProperty, uploadSalesPropertyImages } from "@/lib/api";
@@ -22,7 +23,11 @@ type PendingPreview = {
   name: string;
 };
 
-export function SalesPropertyForm() {
+type SalesPropertyFormProps = {
+  workspaceBase?: "/admin" | "/sales";
+};
+
+export function SalesPropertyForm({ workspaceBase = "/sales" }: SalesPropertyFormProps) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [form, setForm] = useState(initialState);
@@ -34,11 +39,11 @@ export function SalesPropertyForm() {
   const [success, setSuccess] = useState<string | null>(null);
 
   useEffect(() => {
-    router.prefetch("/sales");
-    router.prefetch("/sales/properties");
-    router.prefetch("/sales/activity");
-    router.prefetch("/sales/reports/monthly");
-  }, [router]);
+    router.prefetch(workspaceBase);
+    router.prefetch(`${workspaceBase}/properties`);
+    router.prefetch(`${workspaceBase}/activity`);
+    router.prefetch(`${workspaceBase}/reports/monthly`);
+  }, [router, workspaceBase]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -72,7 +77,7 @@ export function SalesPropertyForm() {
         return [];
       });
       setSuccess("تمت إضافة العقار.");
-      router.push("/sales");
+      router.push(workspaceBase);
     } catch (submissionError: unknown) {
       setError(submissionError instanceof Error ? submissionError.message : "تعذر إضافة العقار.");
     } finally {
@@ -153,7 +158,7 @@ export function SalesPropertyForm() {
     ...imageUrls.map((url) => ({
       key: url,
       url,
-      name: url.split("/").pop() ?? "image",
+      name: url.split("/").pop() ?? "صورة",
       pending: false,
     })),
     ...pendingPreviews.map((preview) => ({
@@ -238,7 +243,7 @@ export function SalesPropertyForm() {
           <span className="text-base font-semibold text-neutral-900">
             {uploadingImages ? "جاري رفع الصور..." : "اسحب الصور هنا أو الصقها أو اضغط هنا"}
           </span>
-          <span className="mt-2 text-sm text-neutral-500">JPG و PNG و WEBP حتى 5 ميجابايت للصورة</span>
+          <span className="mt-2 text-sm text-neutral-500">صيغ الصور الشائعة حتى 5 ميجابايت للصورة</span>
         </button>
 
         {displayItems.length > 0 && (
@@ -247,11 +252,13 @@ export function SalesPropertyForm() {
               <article key={item.key} className="overflow-hidden rounded-[1.4rem] border border-[rgba(31,41,55,0.08)] bg-white">
                 <div className="aspect-[4/3] bg-[rgba(248,246,240,0.65)]">
                   <div className="relative h-full w-full">
-                    <img
+                    <Image
                       src={item.url}
                       alt="معاينة صورة العقار"
-                      loading="lazy"
-                      className="h-full w-full object-cover"
+                      fill
+                      unoptimized
+                      sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                      className="object-cover"
                     />
                     {item.pending && (
                       <div className="absolute inset-0 flex items-end bg-[rgba(31,41,55,0.12)] p-3">

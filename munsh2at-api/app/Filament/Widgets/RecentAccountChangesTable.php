@@ -10,7 +10,7 @@ use Filament\Widgets\TableWidget;
 
 class RecentAccountChangesTable extends TableWidget
 {
-    protected static ?string $heading = 'Recent Account Changes';
+    protected static ?string $heading = 'آخر تغييرات الحسابات';
 
     protected static bool $isLazy = true;
 
@@ -42,25 +42,33 @@ class RecentAccountChangesTable extends TableWidget
             ->defaultPaginationPageOption(5)
             ->columns([
                 Tables\Columns\TextColumn::make('name')
+                    ->label('الاسم')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('email')
+                    ->label('البريد الإلكتروني')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('role')
+                    ->label('الصلاحية')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => str_replace('_', ' ', ucfirst($state))),
+                    ->formatStateUsing(fn (string $state): string => [
+                        'super_admin' => 'إدارة عليا',
+                        'admin' => 'إدارة',
+                        'sales' => 'مبيعات',
+                        'client' => 'عميل',
+                    ][$state] ?? $state),
                 Tables\Columns\IconColumn::make('is_active')
-                    ->label('Active')
+                    ->label('نشط')
                     ->boolean(),
                 Tables\Columns\TextColumn::make('updated_at')
-                    ->label('Last Changed')
+                    ->label('آخر تغيير')
                     ->since(),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label('Created')
+                    ->label('تاريخ الإنشاء')
                     ->since(),
             ])
             ->actions([
                 Action::make('manageAccount')
-                    ->label('Manage')
+                    ->label('إدارة')
                     ->icon('heroicon-m-pencil-square')
                     ->url(fn (User $record): string => "/admin/users/{$record->id}/edit"),
             ])

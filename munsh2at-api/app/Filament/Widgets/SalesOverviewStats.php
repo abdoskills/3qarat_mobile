@@ -42,32 +42,32 @@ class SalesOverviewStats extends StatsOverviewWidget
         });
 
         return [
-            Stat::make('New Leads', (string) $metrics['new_leads'])
-                ->description($isSales ? 'Fresh leads assigned to you' : 'Fresh leads across the pipeline')
+            Stat::make('صفقات جديدة', (string) $metrics['new_leads'])
+                ->description($isSales ? 'استفسارات جديدة مخصصة لك' : 'استفسارات جديدة في المسار')
                 ->color('gray'),
-            Stat::make('In Progress', (string) $metrics['in_progress_leads'])
-                ->description($isSales ? 'Deals you are actively working' : 'Deals currently under follow-up')
+            Stat::make('قيد المتابعة', (string) $metrics['in_progress_leads'])
+                ->description($isSales ? 'صفقات تعمل عليها الآن' : 'صفقات قيد المتابعة')
                 ->color('warning'),
-            Stat::make('Sold', (string) $metrics['sold_leads'])
-                ->description($isSales ? 'Deals you have closed' : 'Closed deals across the team')
+            Stat::make('تم البيع', (string) $metrics['sold_leads'])
+                ->description($isSales ? 'صفقات أغلقتها' : 'صفقات مغلقة على مستوى الفريق')
                 ->color('success'),
-            Stat::make('Lost', (string) $metrics['lost_leads'])
-                ->description($isSales ? 'Deals that slipped from your pipeline' : 'Deals lost across the team')
+            Stat::make('مفقودة', (string) $metrics['lost_leads'])
+                ->description($isSales ? 'صفقات فقدتها من مسارك' : 'صفقات مفقودة على مستوى الفريق')
                 ->color('danger'),
-            Stat::make('Available Properties', (string) $metrics['available_properties'])
-                ->description($isSales ? 'Properties assigned to you and still available' : 'Available inventory in the marketplace')
+            Stat::make('العقارات المتاحة', (string) $metrics['available_properties'])
+                ->description($isSales ? 'عقارات مخصصة لك وما زالت متاحة' : 'المخزون المتاح في المنصة')
                 ->color('primary'),
-            Stat::make('Sold Value', number_format($metrics['sold_value'], 2).' EGP')
-                ->description($isSales ? 'Total closed value for your sold deals' : 'Total value of all closed deals')
+            Stat::make('قيمة المبيعات', number_format($metrics['sold_value'], 2).' جنيه')
+                ->description($isSales ? 'إجمالي قيمة صفقاتك المباعة' : 'إجمالي قيمة كل الصفقات المغلقة')
                 ->color('success'),
-            Stat::make('Commission Value', number_format($metrics['commission_value'], 2).' EGP')
-                ->description($isSales ? 'Commission generated from your closed deals' : 'Commission generated across all closed deals')
+            Stat::make('قيمة العمولة', number_format($metrics['commission_value'], 2).' جنيه')
+                ->description($isSales ? 'العمولة الناتجة من صفقاتك المغلقة' : 'العمولة الناتجة من كل الصفقات المغلقة')
                 ->color('info'),
-            Stat::make('Conversion Rate', number_format($metrics['conversion_rate'], 1).'%')
-                ->description($isSales ? 'Share of your leads converted into sales' : 'Share of all leads converted into sales')
+            Stat::make('نسبة التحويل', number_format($metrics['conversion_rate'], 1).'%')
+                ->description($isSales ? 'نسبة استفساراتك التي تحولت إلى مبيعات' : 'نسبة كل الاستفسارات التي تحولت إلى مبيعات')
                 ->color('warning'),
-            Stat::make('Average Ticket', number_format($metrics['average_ticket'], 2).' EGP')
-                ->description($isSales ? 'Average value of your closed deals' : 'Average value of all closed deals')
+            Stat::make('متوسط الصفقة', number_format($metrics['average_ticket'], 2).' جنيه')
+                ->description($isSales ? 'متوسط قيمة صفقاتك المغلقة' : 'متوسط قيمة كل الصفقات المغلقة')
                 ->color('primary'),
         ];
     }

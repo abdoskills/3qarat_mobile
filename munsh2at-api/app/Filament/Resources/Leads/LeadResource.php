@@ -47,10 +47,10 @@ class LeadResource extends Resource
         $user = auth()->user();
 
         if ($user instanceof User && $user->isSales()) {
-            return 'My Pipeline';
+            return 'مساري';
         }
 
-        return 'Sales Pipeline';
+        return 'مسار المبيعات';
     }
 
     public static function getNavigationGroup(): ?string
@@ -58,10 +58,10 @@ class LeadResource extends Resource
         $user = auth()->user();
 
         if ($user instanceof User && $user->isSales()) {
-            return 'My Workspace';
+            return 'مساحة عملي';
         }
 
-        return 'Sales Operations';
+        return 'عمليات المبيعات';
     }
 
     public static function getEloquentQuery(): Builder

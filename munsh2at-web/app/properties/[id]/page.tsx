@@ -49,7 +49,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ id: s
                 </div>
                 <div className="w-full rounded-[1.4rem] bg-surface-strong/80 px-5 py-4 text-right sm:w-auto sm:rounded-[1.8rem] sm:px-6 sm:py-5">
                   <p className="text-xs font-extrabold tracking-[0.18em] text-muted">السعر الابتدائي</p>
-                  <p className="mt-2 text-2xl font-black text-brand-strong sm:text-3xl">{property.price.toLocaleString()} EGP</p>
+                  <p className="mt-2 text-2xl font-black text-brand-strong sm:text-3xl">{property.price.toLocaleString("en-EG")} جنيه</p>
                 </div>
               </div>
 

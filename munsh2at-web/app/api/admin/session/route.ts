@@ -17,13 +17,13 @@ export async function POST(request: Request) {
 
   if (!response.ok) {
     return NextResponse.json({
-      message: payload?.message ?? "Login failed.",
+      message: payload?.message ?? "فشل تسجيل الدخول.",
     }, { status: response.status });
   }
 
   if (payload?.user?.role !== "admin" && payload?.user?.role !== "super_admin") {
     return NextResponse.json({
-      message: "This account does not have admin dashboard access.",
+      message: "هذا الحساب لا يملك صلاحية دخول لوحة الإدارة.",
     }, { status: 403 });
   }
 
@@ -52,6 +52,6 @@ export async function DELETE() {
   cookieStore.delete("sales_workspace_token");
 
   return NextResponse.json({
-    message: "Logged out.",
+    message: "تم تسجيل الخروج.",
   });
 }

@@ -36,7 +36,7 @@ async function fetchWithTimeout(
         error.message.includes("aborted")
       ))
     ) {
-      throw new Error("The request took too long and was stopped. Please try again.");
+      throw new Error("استغرق الطلب وقتًا طويلًا وتم إيقافه. حاول مرة أخرى.");
     }
 
     throw error;
@@ -55,7 +55,7 @@ export async function getProperties(): Promise<Property[]> {
   }
 
   if (!response.ok) {
-    throw new Error("Failed to load properties.");
+    throw new Error("تعذر تحميل العقارات.");
   }
 
   const body = await response.json();
@@ -81,7 +81,7 @@ export async function getProperty(id: string): Promise<Property | null> {
   }
 
   if (!response.ok) {
-    throw new Error("Failed to load property details.");
+    throw new Error("تعذر تحميل تفاصيل العقار.");
   }
 
   const body = await response.json();
@@ -110,7 +110,7 @@ export async function createLead(payload: {
   const body = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(body?.message || body?.errors?.property_id?.[0] || "Failed to submit inquiry.");
+    throw new Error(body?.message || body?.errors?.property_id?.[0] || "تعذر إرسال الاستفسار.");
   }
 
   return body;
@@ -136,7 +136,7 @@ export async function submitSoldLeadFeedback(
   const body = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(body?.message || "Failed to save your rating.");
+    throw new Error(body?.message || "تعذر حفظ تقييمك.");
   }
 
   return body as { message: string };
@@ -168,7 +168,7 @@ export async function getSalesDashboard(authToken?: string): Promise<SalesDashbo
     throw new Error(
       (typeof body?.message === "string" && body.message) ||
       rawBody ||
-      `Failed to load sales dashboard (HTTP ${response.status}).`,
+      `تعذر تحميل لوحة المبيعات (HTTP ${response.status}).`,
     );
   }
 
@@ -201,7 +201,7 @@ export async function getSalesPropertiesList(authToken?: string): Promise<SalesW
     throw new Error(
       (typeof body === "object" && body !== null && "message" in body && typeof body.message === "string" && body.message) ||
       rawBody ||
-      `Failed to load sales properties (HTTP ${response.status}).`,
+      `تعذر تحميل عقارات المبيعات (HTTP ${response.status}).`,
     );
   }
 
@@ -236,7 +236,7 @@ export async function getSalesActivityFeed(authToken?: string): Promise<SalesWor
     throw new Error(
       (typeof body === "object" && body !== null && "message" in body && typeof body.message === "string" && body.message) ||
       rawBody ||
-      `Failed to load sales activity (HTTP ${response.status}).`,
+      `تعذر تحميل نشاط المبيعات (HTTP ${response.status}).`,
     );
   }
 
@@ -271,7 +271,7 @@ export async function getSalesMonthlySummary(authToken: string | undefined, mont
     throw new Error(
       (typeof body?.message === "string" && body.message) ||
       rawBody ||
-      `Failed to load monthly sales summary (HTTP ${response.status}).`,
+      `تعذر تحميل ملخص المبيعات الشهري (HTTP ${response.status}).`,
     );
   }
 
@@ -296,7 +296,7 @@ export async function trackSalesActivity(payload: {
   const body = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(body?.message || body?.errors?.property_id?.[0] || "Failed to track activity.");
+    throw new Error(body?.message || body?.errors?.property_id?.[0] || "تعذر تسجيل النشاط.");
   }
 }
 
@@ -322,7 +322,7 @@ export async function createSalesProperty(payload: {
   const body = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(body?.message || "Failed to add apartment.");
+    throw new Error(body?.message || "تعذر إضافة العقار.");
   }
 
   return body as { message: string };
@@ -343,13 +343,13 @@ export async function uploadSalesPropertyImages(files: File[]): Promise<string[]
   const body = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(body?.message || body?.errors?.images?.[0] || body?.errors?.["images.0"]?.[0] || "Failed to upload images.");
+    throw new Error(body?.message || body?.errors?.images?.[0] || body?.errors?.["images.0"]?.[0] || "تعذر رفع الصور.");
   }
 
   const imageUrls = normalizeImageUrls(Array.isArray(body?.image_urls) ? body.image_urls : []);
 
   if (imageUrls.length === 0) {
-    throw new Error("The upload finished, but no image links were returned.");
+    throw new Error("اكتمل الرفع، لكن لم ترجع روابط الصور.");
   }
 
   return imageUrls;
@@ -369,7 +369,7 @@ export async function getAdminUsers(authToken?: string): Promise<AdminUser[]> {
   });
 
   if (!response.ok) {
-    throw new Error("Failed to load admin users.");
+    throw new Error("تعذر تحميل المستخدمين.");
   }
 
   const body = await response.json();
@@ -396,7 +396,7 @@ export async function createAdminUser(payload: {
   const body = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(body?.message || body?.errors?.email?.[0] || "Failed to create user.");
+    throw new Error(body?.message || body?.errors?.email?.[0] || "تعذر إنشاء المستخدم.");
   }
 
   return body.user as AdminUser;
@@ -424,7 +424,7 @@ export async function updateAdminUser(
   const body = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(body?.message || body?.errors?.email?.[0] || "Failed to update user.");
+    throw new Error(body?.message || body?.errors?.email?.[0] || "تعذر تحديث المستخدم.");
   }
 
   return body.user as AdminUser;

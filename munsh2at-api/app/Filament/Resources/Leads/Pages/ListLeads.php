@@ -30,16 +30,16 @@ class ListLeads extends ListRecords
         $counts = $this->getScopedLeadCounts();
 
         return [
-            'new' => Tab::make('New')
+            'new' => Tab::make('جديد')
                 ->badge((string) ($counts[Lead::STATUS_NEW] ?? 0))
                 ->modifyQueryUsing(fn ($query) => $query->where('status', Lead::STATUS_NEW)),
-            'in_progress' => Tab::make('In Progress')
+            'in_progress' => Tab::make('قيد المتابعة')
                 ->badge((string) ($counts[Lead::STATUS_IN_PROGRESS] ?? 0))
                 ->modifyQueryUsing(fn ($query) => $query->where('status', Lead::STATUS_IN_PROGRESS)),
-            'sold' => Tab::make('Sold')
+            'sold' => Tab::make('تم البيع')
                 ->badge((string) ($counts[Lead::STATUS_SOLD] ?? 0))
                 ->modifyQueryUsing(fn ($query) => $query->where('status', Lead::STATUS_SOLD)),
-            'lost' => Tab::make('Lost')
+            'lost' => Tab::make('مفقود')
                 ->badge((string) ($counts[Lead::STATUS_LOST] ?? 0))
                 ->modifyQueryUsing(fn ($query) => $query->where('status', Lead::STATUS_LOST)),
         ];

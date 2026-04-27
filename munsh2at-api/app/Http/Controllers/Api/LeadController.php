@@ -50,7 +50,7 @@ class LeadController extends Controller
         SalesWorkspaceController::flushDashboardCache();
 
         return response()->json([
-            'message' => 'Massive W! Lead captured successfully.',
+            'message' => 'تم تسجيل الاستفسار بنجاح.',
             'lead' => new LeadResource($lead->load(['property', 'assignedSales'])),
         ], 201);
     }
@@ -64,7 +64,7 @@ class LeadController extends Controller
 
         if (! $soldLead) {
             return response()->json([
-                'message' => 'This property does not have a completed sale to review yet.',
+                'message' => 'لا توجد صفقة بيع مكتملة لهذا العقار حتى الآن.',
             ], 422);
         }
 
@@ -78,7 +78,7 @@ class LeadController extends Controller
 
         if ($soldLead->client_rated_at) {
             return response()->json([
-                'message' => 'The communication for this sale has already been rated.',
+                'message' => 'تم تقييم التواصل الخاص بهذه الصفقة من قبل.',
             ], 409);
         }
 
@@ -120,10 +120,27 @@ class LeadController extends Controller
             return $tokenUser;
         }
 
-        return User::query()
+        $exactMatch = User::query()
             ->where('role', 'client')
             ->where('is_active', true)
             ->where('phone', $phone)
             ->first();
+
+        if ($exactMatch instanceof User) {
+            return $exactMatch;
+        }
+
+        $normalizedPhone = $this->normalizePhone($phone);
+
+        if ($normalizedPhone === '') {
+            return null;
+        }
+
+        return User::query()
+            ->where('role', 'client')
+            ->where('is_active', true)
+            ->whereNotNull('phone')
+            ->get()
+            ->first(fn (User $user): bool => $this->normalizePhone($user->phone ?? '') === $normalizedPhone);
     }
 }

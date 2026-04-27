@@ -16,7 +16,7 @@ class SalesClosingsChart extends ChartWidget
 
     public function getHeading(): string
     {
-        return 'Closed Value (Last 6 Months)';
+        return 'قيمة الإغلاقات خلال آخر 6 أشهر';
     }
 
     protected function getData(): array
@@ -54,7 +54,7 @@ class SalesClosingsChart extends ChartWidget
         return [
             'datasets' => [
                 [
-                    'label' => 'Closed Value (EGP)',
+                    'label' => 'قيمة الإغلاقات بالجنيه',
                     'data' => $series['values'],
                     'borderColor' => '#0f766e',
                     'backgroundColor' => 'rgba(15, 118, 110, 0.18)',

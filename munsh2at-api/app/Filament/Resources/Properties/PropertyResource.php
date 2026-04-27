@@ -47,10 +47,10 @@ class PropertyResource extends Resource
         $user = auth()->user();
 
         if ($user instanceof User && $user->isSales()) {
-            return 'My Properties';
+            return 'عقاراتي';
         }
 
-        return 'Properties';
+        return 'العقارات';
     }
 
     public static function getNavigationGroup(): ?string
@@ -58,10 +58,10 @@ class PropertyResource extends Resource
         $user = auth()->user();
 
         if ($user instanceof User && $user->isSales()) {
-            return 'My Workspace';
+            return 'مساحة عملي';
         }
 
-        return 'Sales Operations';
+        return 'عمليات المبيعات';
     }
 
     public static function getEloquentQuery(): Builder

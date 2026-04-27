@@ -541,7 +541,7 @@ class SalesWorkspaceController extends Controller
         foreach ($validated['images'] as $index => $image) {
             if (! $image instanceof UploadedFile) {
                 throw ValidationException::withMessages([
-                    "images.$index" => 'The selected file is invalid.',
+                    "images.$index" => 'الملف المحدد غير صالح.',
                 ]);
             }
 
@@ -554,7 +554,7 @@ class SalesWorkspaceController extends Controller
 
             if (! $isImageMime && ! $isAllowedExtension) {
                 throw ValidationException::withMessages([
-                    "images.$index" => 'The selected file must be an image.',
+                    "images.$index" => 'يجب أن يكون الملف المحدد صورة.',
                 ]);
             }
         }
@@ -608,7 +608,7 @@ class SalesWorkspaceController extends Controller
     {
         $user = SalesWorkspaceToken::resolveUser($request->bearerToken());
 
-        abort_unless($user instanceof User, 401, 'Unauthorized sales workspace access.');
+        abort_unless($user instanceof User, 401, 'غير مصرح بدخول مساحة المبيعات.');
 
         return $user;
     }
@@ -629,10 +629,10 @@ class SalesWorkspaceController extends Controller
     private function buildMonthlyHighlights(array $summary): array
     {
         return [
-            "{$summary['new_inquiries']} new inquiries were created.",
-            "{$summary['moved_in_progress']} deals moved into follow-up.",
-            "{$summary['sold_count']} deals closed for ".number_format((float) $summary['sold_value']).' EGP.',
-            "{$summary['apartments_added']} apartments were added and {$summary['property_views']} property visits were tracked.",
+            "تم إنشاء {$summary['new_inquiries']} استفسار جديد.",
+            "تم نقل {$summary['moved_in_progress']} صفقة إلى قيد المتابعة.",
+            "تم إغلاق {$summary['sold_count']} صفقة بقيمة ".number_format((float) $summary['sold_value']).' جنيه.',
+            "تمت إضافة {$summary['apartments_added']} عقار وتسجيل {$summary['property_views']} زيارة للعقارات.",
         ];
     }
 

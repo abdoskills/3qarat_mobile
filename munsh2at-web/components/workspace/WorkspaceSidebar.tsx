@@ -20,27 +20,39 @@ const salesLinks = [
 ];
 
 const adminLinks = [
-  { href: "/admin", label: "لوحة الإدارة", icon: "06" },
-  { href: "/admin/users", label: "المستخدمون", icon: "07" },
+  { href: "/admin", label: "لوحة الإدارة", icon: "01" },
+  { href: "/admin/apartments/new", label: "إضافة عقار", icon: "02" },
+  { href: "/admin/properties", label: "العقارات", icon: "03" },
+  { href: "/admin/activity", label: "النشاط", icon: "04" },
+  { href: "/admin/reports/monthly", label: "التقرير الشهري", icon: "05" },
+  { href: "/admin/users", label: "المستخدمون", icon: "06" },
 ];
 
 export function WorkspaceSidebar({ role }: WorkspaceSidebarProps) {
   const pathname = usePathname();
-  const links = role === "admin" ? [...salesLinks, ...adminLinks] : salesLinks;
+  const links = role === "admin" ? adminLinks : salesLinks;
   const title = role === "admin" ? "لوحة التحكم" : "مساحة المبيعات";
   const subtitle = role === "admin"
     ? "كل أدوات الإدارة والمبيعات في مكان واحد."
     : "روابط المبيعات المتاحة لحسابك.";
 
   return (
-    <aside className="rounded-[1.5rem] border border-[rgba(44,44,44,0.08)] bg-white p-4 shadow-[0_18px_45px_rgba(15,23,42,0.06)] lg:min-h-[calc(100vh-2rem)]">
-      <div className="rounded-[1.1rem] border border-dashed border-[rgba(31,41,55,0.18)] bg-[linear-gradient(180deg,#ffffff,#faf8f3)] p-4">
+    <aside className="rounded-[1.25rem] border border-[rgba(44,44,44,0.08)] bg-white p-3 shadow-[0_18px_45px_rgba(15,23,42,0.06)] lg:rounded-[1.5rem] lg:p-4 lg:min-h-[calc(100vh-2rem)]">
+      <div className="flex items-center justify-between gap-3 lg:hidden">
+        <div className="min-w-0">
+          <p className="text-[0.68rem] font-black text-neutral-500">منشآت العقارية</p>
+          <h2 className="truncate text-lg font-semibold text-neutral-900">{title}</h2>
+        </div>
+        <WorkspaceLogoutButton role={role} />
+      </div>
+
+      <div className="hidden rounded-[1.1rem] border border-dashed border-[rgba(31,41,55,0.18)] bg-[linear-gradient(180deg,#ffffff,#faf8f3)] p-4 lg:block">
         <p className="text-xs font-black text-neutral-500">منشآت العقارية</p>
         <h2 className="mt-2 text-2xl font-semibold text-neutral-900">{title}</h2>
         <p className="mt-2 text-sm leading-6 text-neutral-500">{subtitle}</p>
       </div>
 
-      <nav className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+      <nav className="mt-3 flex gap-2 overflow-x-auto pb-1 lg:mt-4 lg:grid lg:grid-cols-1 lg:overflow-visible lg:pb-0">
         {links.map((item) => {
           const isActive = pathname === item.href || (item.href !== "/sales" && item.href !== "/admin" && pathname.startsWith(item.href));
 
@@ -50,7 +62,7 @@ export function WorkspaceSidebar({ role }: WorkspaceSidebarProps) {
               href={item.href}
               prefetch
               className={[
-                "flex items-center gap-3 rounded-[1rem] border px-4 py-3 text-sm font-semibold transition",
+                "flex shrink-0 items-center gap-2 rounded-[1rem] border px-3 py-2.5 text-sm font-semibold transition lg:gap-3 lg:px-4 lg:py-3",
                 isActive
                   ? "border-[rgba(35,68,61,0.18)] bg-[rgba(35,68,61,0.08)] text-neutral-950"
                   : "border-transparent text-neutral-700 hover:border-[rgba(31,41,55,0.08)] hover:bg-[rgba(248,246,240,0.9)] hover:text-neutral-950",
@@ -65,7 +77,7 @@ export function WorkspaceSidebar({ role }: WorkspaceSidebarProps) {
         })}
       </nav>
 
-      <div className="mt-4">
+      <div className="mt-4 hidden lg:block">
         <WorkspaceLogoutButton role={role} />
       </div>
     </aside>

@@ -12,7 +12,7 @@ use Filament\Widgets\TableWidget;
 
 class RecentSalesTable extends TableWidget
 {
-    protected static ?string $heading = 'Recent Closings';
+    protected static ?string $heading = 'أحدث الإغلاقات';
 
     protected static bool $isLazy = true;
 
@@ -42,26 +42,29 @@ class RecentSalesTable extends TableWidget
             ->defaultPaginationPageOption(5)
             ->columns([
                 Tables\Columns\TextColumn::make('client_name')
+                    ->label('اسم العميل')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('property.title')
-                    ->label('Property')
+                    ->label('العقار')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('assignedSales.name')
-                    ->label('Sales')
+                    ->label('مسؤول المبيعات')
                     ->toggleable(isToggledHiddenByDefault: ! $this->isAdmin()),
                 Tables\Columns\TextColumn::make('sale_amount')
-                    ->money('EGP')
+                    ->label('قيمة البيع')
+                    ->formatStateUsing(fn ($state): string => $state !== null ? number_format((float) $state, 2).' جنيه' : '-')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('commission_value')
-                    ->money('EGP')
+                    ->label('العمولة')
+                    ->formatStateUsing(fn ($state): string => $state !== null ? number_format((float) $state, 2).' جنيه' : '-')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('closed_at')
                     ->since()
-                    ->label('Closed'),
+                    ->label('تاريخ الإغلاق'),
             ])
             ->actions([
                 Action::make('viewSale')
-                    ->label('View')
+                    ->label('عرض')
                     ->icon('heroicon-m-eye')
                     ->url(fn (Lead $record): string => "/admin/leads/{$record->id}/edit"),
             ])

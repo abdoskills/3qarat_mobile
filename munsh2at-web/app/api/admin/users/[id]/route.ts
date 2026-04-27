@@ -10,7 +10,7 @@ export async function PATCH(
   const token = (await cookies()).get("admin_workspace_token")?.value;
 
   if (!token) {
-    return NextResponse.json({ message: "Unauthorized." }, { status: 401 });
+    return NextResponse.json({ message: "غير مصرح." }, { status: 401 });
   }
 
   const { id } = await params;

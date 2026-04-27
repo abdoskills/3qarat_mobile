@@ -22,13 +22,13 @@ class NewLeadAssignedNotification extends Notification
     public function toDatabase(object $notifiable): array
     {
         return FilamentNotification::make()
-            ->title('New lead assigned')
-            ->body("{$this->lead->client_name} asked about {$this->lead->property?->title}.")
+            ->title('تم إسناد استفسار جديد')
+            ->body("{$this->lead->client_name} استفسر عن {$this->lead->property?->title}.")
             ->icon('heroicon-o-user-plus')
             ->warning()
             ->actions([
                 Action::make('viewLead')
-                    ->label('Open lead')
+                    ->label('فتح الصفقة')
                     ->button()
                     ->url(LeadResource::getUrl('edit', ['record' => $this->lead])),
             ])

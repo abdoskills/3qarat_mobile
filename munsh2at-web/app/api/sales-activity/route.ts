@@ -23,7 +23,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json(
       {
-        message: text || "The backend returned an unexpected response while tracking activity.",
+        message: text || "رجع الخادم استجابة غير متوقعة أثناء تسجيل النشاط.",
       },
       { status: response.status },
     );
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
       {
         message: error instanceof Error
           ? error.message
-          : "Could not reach the backend while tracking activity.",
+          : "تعذر الاتصال بالخادم أثناء تسجيل النشاط.",
       },
       { status: 502 },
     );

@@ -11,7 +11,7 @@ export async function PATCH(
   const token = cookieStore.get("sales_workspace_token")?.value ?? cookieStore.get("admin_workspace_token")?.value;
 
   if (!token) {
-    return NextResponse.json({ message: "Unauthorized." }, { status: 401 });
+    return NextResponse.json({ message: "غير مصرح." }, { status: 401 });
   }
 
   const { id } = await params;

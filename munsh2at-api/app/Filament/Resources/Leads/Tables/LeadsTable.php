@@ -37,11 +37,18 @@ class LeadsTable
                     'assignedSales:id,name',
                 ]))
             ->columns([
-                TextColumn::make('client_name')->searchable(),
-                TextColumn::make('client_phone'),
-                TextColumn::make('property.title')->label('Interested In'),
-                TextColumn::make('assignedSales.name')->label('Assigned To'),
+                TextColumn::make('client_name')->label('اسم العميل')->searchable(),
+                TextColumn::make('client_phone')->label('رقم الهاتف'),
+                TextColumn::make('property.title')->label('العقار'),
+                TextColumn::make('assignedSales.name')->label('مسؤول المبيعات'),
                 BadgeColumn::make('status')
+                    ->label('الحالة')
+                    ->formatStateUsing(fn (string $state): string => [
+                        Lead::STATUS_NEW => 'جديد',
+                        Lead::STATUS_IN_PROGRESS => 'قيد المتابعة',
+                        Lead::STATUS_SOLD => 'تم البيع',
+                        Lead::STATUS_LOST => 'مفقود',
+                    ][$state] ?? $state)
                     ->colors([
                         'gray' => Lead::STATUS_NEW,
                         'warning' => Lead::STATUS_IN_PROGRESS,
@@ -49,45 +56,45 @@ class LeadsTable
                         'danger' => Lead::STATUS_LOST,
                     ]),
                 TextColumn::make('sale_amount')
-                    ->label('Sold Value')
-                    ->money('EGP')
+                    ->label('قيمة البيع')
+                    ->formatStateUsing(fn ($state): string => $state !== null ? number_format((float) $state, 2).' جنيه' : '-')
                     ->toggleable(),
                 TextColumn::make('commission_value')
-                    ->label('Commission')
-                    ->money('EGP')
+                    ->label('العمولة')
+                    ->formatStateUsing(fn ($state): string => $state !== null ? number_format((float) $state, 2).' جنيه' : '-')
                     ->toggleable(),
-                TextColumn::make('created_at')->dateTime()->sortable(),
+                TextColumn::make('created_at')->label('تاريخ الإنشاء')->dateTime()->sortable(),
             ])
             ->filters([
                 SelectFilter::make('status')
                     ->options([
-                        Lead::STATUS_NEW => 'New',
-                        Lead::STATUS_IN_PROGRESS => 'In Progress',
-                        Lead::STATUS_SOLD => 'Sold',
-                        Lead::STATUS_LOST => 'Lost',
+                        Lead::STATUS_NEW => 'جديد',
+                        Lead::STATUS_IN_PROGRESS => 'قيد المتابعة',
+                        Lead::STATUS_SOLD => 'تم البيع',
+                        Lead::STATUS_LOST => 'مفقود',
                     ]),
             ])
             ->recordActions([
                 Action::make('markInProgress')
-                    ->label('Move to In Progress')
+                    ->label('نقل إلى قيد المتابعة')
                     ->icon('heroicon-m-play')
                     ->color('warning')
                     ->visible(fn (Lead $record): bool => in_array($record->status, [Lead::STATUS_NEW, Lead::STATUS_LOST], true))
                     ->action(fn (Lead $record) => $record->update(['status' => Lead::STATUS_IN_PROGRESS])),
                 Action::make('markSold')
-                    ->label('Mark Sold')
+                    ->label('تسجيل كمباع')
                     ->icon('heroicon-m-check-badge')
                     ->color('success')
                     ->visible(fn (Lead $record): bool => $record->status === Lead::STATUS_IN_PROGRESS)
                     ->form([
                         TextInput::make('sale_amount')
-                            ->label('Sale Amount')
+                            ->label('قيمة البيع')
                             ->numeric()
-                            ->prefix('EGP')
+                            ->suffix('جنيه')
                             ->required()
                             ->minValue(0),
                         TextInput::make('commission_rate')
-                            ->label('Commission Rate')
+                            ->label('نسبة العمولة')
                             ->numeric()
                             ->suffix('%')
                             ->required()
@@ -101,7 +108,7 @@ class LeadsTable
                         'commission_rate' => $data['commission_rate'],
                     ])),
                 Action::make('markLost')
-                    ->label('Mark Lost')
+                    ->label('تسجيل كمفقود')
                     ->icon('heroicon-m-x-circle')
                     ->color('danger')
                     ->visible(fn (Lead $record): bool => in_array($record->status, [Lead::STATUS_NEW, Lead::STATUS_IN_PROGRESS], true))

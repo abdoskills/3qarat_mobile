@@ -104,9 +104,25 @@ class ClientAccountController extends Controller
             return;
         }
 
-        Lead::query()
+        $normalizedUserPhone = $this->normalizePhone($user->phone);
+
+        if ($normalizedUserPhone === '') {
+            return;
+        }
+
+        $matchingLeadIds = Lead::query()
             ->whereNull('client_user_id')
-            ->where('client_phone', $user->phone)
+            ->whereNotNull('client_phone')
+            ->get(['id', 'client_phone'])
+            ->filter(fn (Lead $lead): bool => $this->normalizePhone($lead->client_phone) === $normalizedUserPhone)
+            ->pluck('id');
+
+        if ($matchingLeadIds->isEmpty()) {
+            return;
+        }
+
+        Lead::query()
+            ->whereKey($matchingLeadIds)
             ->update(['client_user_id' => $user->id]);
     }
 
@@ -119,5 +135,10 @@ class ClientAccountController extends Controller
             'phone' => $user->phone,
             'role' => $user->role,
         ];
+    }
+
+    private function normalizePhone(string $value): string
+    {
+        return preg_replace('/\D+/', '', $value) ?? '';
     }
 }

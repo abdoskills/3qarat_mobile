@@ -7,7 +7,7 @@ export async function POST(request: Request) {
   const token = (await cookies()).get("admin_workspace_token")?.value;
 
   if (!token) {
-    return NextResponse.json({ message: "Unauthorized." }, { status: 401 });
+    return NextResponse.json({ message: "غير مصرح." }, { status: 401 });
   }
 
   const body = await request.json();

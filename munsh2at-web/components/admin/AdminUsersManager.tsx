@@ -65,9 +65,9 @@ export function AdminUsersManager({ initialUsers }: Props) {
       setUsers(nextUsers);
       syncDraft(created);
       setForm(emptyForm);
-      setSuccess("User created successfully.");
+      setSuccess("تم إنشاء المستخدم بنجاح.");
     } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : "Could not create user.");
+      setError(caughtError instanceof Error ? caughtError.message : "تعذر إنشاء المستخدم.");
     } finally {
       setCreating(false);
     }
@@ -96,9 +96,9 @@ export function AdminUsersManager({ initialUsers }: Props) {
 
       setUsers((current) => current.map((user) => (user.id === userId ? updated : user)));
       syncDraft(updated);
-      setSuccess("User updated successfully.");
+      setSuccess("تم تحديث المستخدم بنجاح.");
     } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : "Could not update user.");
+      setError(caughtError instanceof Error ? caughtError.message : "تعذر تحديث المستخدم.");
     } finally {
       setSavingId(null);
     }
@@ -116,10 +116,10 @@ export function AdminUsersManager({ initialUsers }: Props) {
 
   function formatDate(value: string | null) {
     if (!value) {
-      return "Not tracked";
+      return "غير مسجل";
     }
 
-    return new Intl.DateTimeFormat("en-GB", {
+    return new Intl.DateTimeFormat("ar-EG", {
       day: "numeric",
       month: "short",
       year: "numeric",
@@ -129,48 +129,48 @@ export function AdminUsersManager({ initialUsers }: Props) {
   return (
     <div className="space-y-6">
       <section className="sales-sheet">
-        <p className="sales-kicker">Create User</p>
-        <h2 className="mt-3 font-serif text-4xl font-semibold text-neutral-900">Add staff account</h2>
+        <p className="sales-kicker">إنشاء مستخدم</p>
+        <h2 className="mt-3 font-serif text-3xl font-semibold text-neutral-900 sm:text-4xl">إضافة حساب للفريق</h2>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-neutral-500">
-          Every new account appears in the list below. From there, admin can switch the person between admin and sales access.
+          يظهر كل حساب جديد في القائمة بالأسفل، ويمكن للإدارة تغيير صلاحية المستخدم بين الإدارة والمبيعات.
         </p>
 
         <form onSubmit={handleCreate} className="mt-6 space-y-5">
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             <label className="sales-field">
-              <span>Name</span>
+              <span>الاسم</span>
               <input value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} required />
             </label>
             <label className="sales-field">
-              <span>Email</span>
+              <span>البريد الإلكتروني</span>
               <input value={form.email} onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} type="email" required />
             </label>
             <label className="sales-field">
-              <span>Phone</span>
+              <span>رقم الهاتف</span>
               <input value={form.phone} onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))} />
             </label>
             <label className="sales-field">
-              <span>Password</span>
+              <span>كلمة المرور</span>
               <input value={form.password} onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))} type="password" required />
             </label>
             <label className="sales-field">
-              <span>Role</span>
+              <span>الصلاحية</span>
               <select
                 value={form.role}
                 onChange={(event) => setForm((current) => ({ ...current, role: event.target.value as "admin" | "sales" }))}
               >
-                <option value="sales">Sales</option>
-                <option value="admin">Admin</option>
+                <option value="sales">المبيعات</option>
+                <option value="admin">الإدارة</option>
               </select>
             </label>
             <label className="sales-field">
-              <span>Status</span>
+              <span>الحالة</span>
               <select
                 value={form.is_active ? "active" : "inactive"}
                 onChange={(event) => setForm((current) => ({ ...current, is_active: event.target.value === "active" }))}
               >
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
+                <option value="active">نشط</option>
+                <option value="inactive">غير نشط</option>
               </select>
             </label>
           </div>
@@ -179,7 +179,7 @@ export function AdminUsersManager({ initialUsers }: Props) {
           {success && <p className="rounded-[1.25rem] border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">{success}</p>}
 
           <button type="submit" disabled={creating} className="sales-primary-button disabled:cursor-not-allowed disabled:opacity-60">
-            {creating ? "Creating user..." : "Create User"}
+            {creating ? "جاري إنشاء المستخدم..." : "إنشاء مستخدم"}
           </button>
         </form>
       </section>
@@ -187,11 +187,11 @@ export function AdminUsersManager({ initialUsers }: Props) {
       <section className="sales-sheet">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <p className="sales-kicker">All Users</p>
-            <h2 className="mt-3 font-serif text-4xl font-semibold text-neutral-900">Manage staff access</h2>
+            <p className="sales-kicker">كل المستخدمين</p>
+            <h2 className="mt-3 font-serif text-3xl font-semibold text-neutral-900 sm:text-4xl">إدارة صلاحيات الفريق</h2>
           </div>
           <div className="rounded-full border border-[rgba(31,41,55,0.08)] bg-[rgba(248,246,240,0.92)] px-4 py-2 text-sm font-semibold text-neutral-500">
-            {users.length} accounts
+            {users.length} حساب
           </div>
         </div>
 
@@ -204,60 +204,60 @@ export function AdminUsersManager({ initialUsers }: Props) {
               <article key={user.id} className="rounded-[1.5rem] border border-[rgba(31,41,55,0.08)] bg-white p-5">
                 {isProtectedUser && (
                   <div className="mb-4 rounded-[1.25rem] border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
-                    Super admin accounts are protected and cannot be edited from this workspace.
+                    حسابات الإدارة العليا محمية ولا يمكن تعديلها من هذه اللوحة.
                   </div>
                 )}
                 <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
                   <label className="sales-field">
-                    <span>Name</span>
+                    <span>الاسم</span>
                     <input value={draft.name} onChange={(event) => updateDraft(user.id, "name", event.target.value)} disabled={isProtectedUser} />
                   </label>
                   <label className="sales-field">
-                    <span>Email</span>
+                    <span>البريد الإلكتروني</span>
                     <input value={draft.email} onChange={(event) => updateDraft(user.id, "email", event.target.value)} type="email" disabled={isProtectedUser} />
                   </label>
                   <label className="sales-field">
-                    <span>Phone</span>
+                    <span>رقم الهاتف</span>
                     <input value={draft.phone ?? ""} onChange={(event) => updateDraft(user.id, "phone", event.target.value)} disabled={isProtectedUser} />
                   </label>
                   <label className="sales-field">
-                    <span>New Password</span>
-                    <input value={draft.password ?? ""} onChange={(event) => updateDraft(user.id, "password", event.target.value)} type="password" placeholder="Leave blank to keep" disabled={isProtectedUser} />
+                    <span>كلمة مرور جديدة</span>
+                    <input value={draft.password ?? ""} onChange={(event) => updateDraft(user.id, "password", event.target.value)} type="password" placeholder="اتركها فارغة للإبقاء عليها" disabled={isProtectedUser} />
                   </label>
                   <label className="sales-field">
-                    <span>Role</span>
+                    <span>الصلاحية</span>
                     <select value={draft.role} onChange={(event) => updateDraft(user.id, "role", event.target.value)} disabled={isProtectedUser}>
-                      <option value="sales">Sales</option>
-                      <option value="admin">Admin</option>
-                      {draft.role === "super_admin" && <option value="super_admin">Super Admin</option>}
+                      <option value="sales">المبيعات</option>
+                      <option value="admin">الإدارة</option>
+                      {draft.role === "super_admin" && <option value="super_admin">إدارة عليا</option>}
                     </select>
                   </label>
                   <label className="sales-field">
-                    <span>Status</span>
+                    <span>الحالة</span>
                     <select
                       value={draft.is_active ? "active" : "inactive"}
                       onChange={(event) => updateDraft(user.id, "is_active", event.target.value === "active")}
                       disabled={isProtectedUser}
                     >
-                      <option value="active">Active</option>
-                      <option value="inactive">Inactive</option>
+                      <option value="active">نشط</option>
+                      <option value="inactive">غير نشط</option>
                     </select>
                   </label>
                   <div className="sales-field">
-                    <span>Created</span>
+                    <span>تاريخ الإنشاء</span>
                     <div className="rounded-[1.15rem] border border-[rgba(31,41,55,0.1)] bg-[rgba(248,246,240,0.72)] px-4 py-3 text-sm text-neutral-700">
                       {formatDate(user.created_at)}
                     </div>
                   </div>
                   <div className="sales-field">
-                    <span>Save</span>
+                    <span>الحفظ</span>
                     <button
                       type="button"
                       onClick={() => handleSave(user.id)}
                       disabled={savingId === user.id || isProtectedUser}
                       className="sales-primary-button disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      {isProtectedUser ? "Protected Account" : savingId === user.id ? "Saving..." : "Save Changes"}
+                      {isProtectedUser ? "حساب محمي" : savingId === user.id ? "جاري الحفظ..." : "حفظ التغييرات"}
                     </button>
                   </div>
                 </div>

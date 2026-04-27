@@ -28,7 +28,7 @@ export async function POST(
 
     return NextResponse.json(
       {
-        message: text || "The backend returned an unexpected response while saving the rating.",
+        message: text || "رجع الخادم استجابة غير متوقعة أثناء حفظ التقييم.",
       },
       { status: response.status },
     );
@@ -37,7 +37,7 @@ export async function POST(
       {
         message: error instanceof Error
           ? error.message
-          : "Could not reach the backend while saving the rating.",
+          : "تعذر الاتصال بالخادم أثناء حفظ التقييم.",
       },
       { status: 502 },
     );

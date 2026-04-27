@@ -5,8 +5,8 @@ import { AdminUsersManager } from "@/components/admin/AdminUsersManager";
 import { getAdminUsers } from "@/lib/api";
 
 export const metadata: Metadata = {
-  title: "Users | Munsh2at Estates",
-  description: "Create staff accounts and assign admin or sales access.",
+  title: "المستخدمون | منشآت العقارية",
+  description: "إنشاء حسابات الفريق وتحديد صلاحيات الإدارة أو المبيعات.",
 };
 
 export default async function AdminUsersPage() {

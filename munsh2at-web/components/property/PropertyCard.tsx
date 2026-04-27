@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { isOptimizerSafeImageUrl, PROPERTY_PLACEHOLDER_IMAGE } from "@/lib/image-url";
 import { Property } from "@/types/api";
@@ -16,14 +16,6 @@ type PropertyCardProps = {
 
 export function PropertyCard({ property, featured = false }: PropertyCardProps) {
   const image = property.cover_image ?? property.image_urls[0] ?? PROPERTY_PLACEHOLDER_IMAGE;
-  const [currentImage, setCurrentImage] = useState(image);
-  const [imageLoaded, setImageLoaded] = useState(false);
-  const imageIsOptimizerSafe = isOptimizerSafeImageUrl(currentImage);
-
-  useEffect(() => {
-    setCurrentImage(image);
-    setImageLoaded(false);
-  }, [image]);
 
   return (
     <TrackedPropertyLink
@@ -34,19 +26,7 @@ export function PropertyCard({ property, featured = false }: PropertyCardProps) 
       }`}
     >
       <div className={`relative ${featured ? "h-72 sm:h-80 lg:h-[23rem]" : "h-60 sm:h-64"}`}>
-        {!imageLoaded && <div className="image-loading-surface absolute inset-0" aria-hidden="true" />}
-        <Image
-          src={currentImage}
-          alt={property.title}
-          fill
-          unoptimized={!imageIsOptimizerSafe}
-          sizes={featured ? "(max-width: 640px) 100vw, (max-width: 1200px) 50vw, 33vw" : "(max-width: 640px) 100vw, (max-width: 1200px) 50vw, 25vw"}
-          loading={featured ? "eager" : "lazy"}
-          priority={featured}
-          onLoad={() => setImageLoaded(true)}
-          onError={() => setCurrentImage(PROPERTY_PLACEHOLDER_IMAGE)}
-          className={`object-cover transition duration-500 ${imageLoaded ? "opacity-100" : "opacity-0"} group-hover:scale-105`}
-        />
+        <PropertyCardImage key={image} image={image} title={property.title} featured={featured} />
         <div className="absolute inset-0 bg-gradient-to-t from-[rgba(31,22,12,0.8)] via-[rgba(31,22,12,0.12)] to-transparent" />
         <div className="absolute left-5 top-5">
           <StatusBadge status={property.status} />
@@ -82,11 +62,35 @@ export function PropertyCard({ property, featured = false }: PropertyCardProps) 
         <div className="flex items-end justify-between gap-3 sm:gap-4">
           <div>
             <p className="text-xs font-extrabold tracking-[0.18em] text-muted">السعر الابتدائي</p>
-            <p className="mt-1 text-xl font-black text-brand-strong sm:text-2xl">{property.price.toLocaleString()} EGP</p>
+            <p className="mt-1 text-xl font-black text-brand-strong sm:text-2xl">{property.price.toLocaleString("en-EG")} جنيه</p>
           </div>
           <span className="button-secondary shrink-0 px-4 py-2.5 text-sm sm:px-5 sm:py-3">عرض العقار</span>
         </div>
       </div>
     </TrackedPropertyLink>
+  );
+}
+
+function PropertyCardImage({ image, title, featured }: { image: string; title: string; featured: boolean }) {
+  const [currentImage, setCurrentImage] = useState(image);
+  const [imageLoaded, setImageLoaded] = useState(false);
+  const imageIsOptimizerSafe = isOptimizerSafeImageUrl(currentImage);
+
+  return (
+    <>
+      {!imageLoaded && <div className="image-loading-surface absolute inset-0" aria-hidden="true" />}
+      <Image
+        src={currentImage}
+        alt={title}
+        fill
+        unoptimized={!imageIsOptimizerSafe}
+        sizes={featured ? "(max-width: 640px) 100vw, (max-width: 1200px) 50vw, 33vw" : "(max-width: 640px) 100vw, (max-width: 1200px) 50vw, 25vw"}
+        loading={featured ? "eager" : "lazy"}
+        priority={featured}
+        onLoad={() => setImageLoaded(true)}
+        onError={() => setCurrentImage(PROPERTY_PLACEHOLDER_IMAGE)}
+        className={`object-cover transition duration-500 ${imageLoaded ? "opacity-100" : "opacity-0"} group-hover:scale-105`}
+      />
+    </>
   );
 }

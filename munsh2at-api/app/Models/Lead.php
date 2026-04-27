@@ -87,7 +87,7 @@ class Lead extends Model
         }
 
         throw ValidationException::withMessages([
-            'status' => 'New leads must start with the "new" status.',
+            'status' => 'يجب أن تبدأ الصفقات الجديدة بحالة جديد.',
         ]);
     }
 
@@ -105,7 +105,7 @@ class Lead extends Model
         }
 
         throw ValidationException::withMessages([
-            'status' => "The lead cannot move from {$originalStatus} to {$this->status}.",
+            'status' => 'لا يمكن نقل الصفقة إلى هذه الحالة.',
         ]);
     }
 
@@ -118,11 +118,11 @@ class Lead extends Model
         $errors = [];
 
         if ((float) $this->sale_amount <= 0) {
-            $errors['sale_amount'] = 'A sold lead must include a valid sale amount.';
+            $errors['sale_amount'] = 'يجب إدخال قيمة بيع صحيحة للصفقة المباعة.';
         }
 
         if ($this->commission_rate === null || (float) $this->commission_rate < 0 || (float) $this->commission_rate > 100) {
-            $errors['commission_rate'] = 'A sold lead must include a commission rate between 0 and 100.';
+            $errors['commission_rate'] = 'يجب إدخال نسبة عمولة بين 0 و100 للصفقة المباعة.';
         }
 
         if ($errors !== []) {
@@ -144,7 +144,7 @@ class Lead extends Model
 
         if ($existingSoldLead) {
             throw ValidationException::withMessages([
-                'status' => 'This property already has a sold lead, so it cannot be sold twice.',
+                'status' => 'هذا العقار لديه صفقة بيع مكتملة بالفعل ولا يمكن بيعه مرتين.',
             ]);
         }
     }

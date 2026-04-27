@@ -32,17 +32,17 @@ class OwnerUserStats extends StatsOverviewWidget
         });
 
         return [
-            Stat::make('Total Users', (string) $metrics['total_users'])
-                ->description('All accounts in the platform')
+            Stat::make('إجمالي المستخدمين', (string) $metrics['total_users'])
+                ->description('كل الحسابات داخل المنصة')
                 ->color('primary'),
-            Stat::make('Active Admins', (string) $metrics['active_admins'])
-                ->description('Managers with dashboard access')
+            Stat::make('الإداريون النشطون', (string) $metrics['active_admins'])
+                ->description('مديرون لديهم صلاحية دخول اللوحة')
                 ->color('warning'),
-            Stat::make('Active Sales', (string) $metrics['active_sales'])
-                ->description('Sales users working the pipeline')
+            Stat::make('المبيعات النشطون', (string) $metrics['active_sales'])
+                ->description('أعضاء مبيعات يعملون على مسار الصفقات')
                 ->color('success'),
-            Stat::make('Super Admins', (string) $metrics['super_admins'])
-                ->description('Full-control owner accounts')
+            Stat::make('الإدارة العليا', (string) $metrics['super_admins'])
+                ->description('حسابات مالكة بصلاحية كاملة')
                 ->color('danger'),
         ];
     }

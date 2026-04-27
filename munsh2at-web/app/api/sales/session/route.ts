@@ -17,7 +17,7 @@ export async function POST(request: Request) {
 
   if (!response.ok) {
     return NextResponse.json({
-      message: payload?.message ?? "Login failed.",
+      message: payload?.message ?? "فشل تسجيل الدخول.",
     }, { status: response.status });
   }
 
@@ -39,6 +39,6 @@ export async function DELETE() {
   cookieStore.delete("sales_workspace_token");
 
   return NextResponse.json({
-    message: "Logged out.",
+    message: "تم تسجيل الخروج.",
   });
 }

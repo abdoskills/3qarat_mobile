@@ -8,7 +8,7 @@ export async function POST(request: Request) {
   const token = cookieStore.get("sales_workspace_token")?.value ?? cookieStore.get("admin_workspace_token")?.value;
 
   if (!token) {
-    return NextResponse.json({ message: "Unauthorized." }, { status: 401 });
+    return NextResponse.json({ message: "غير مصرح." }, { status: 401 });
   }
 
   const incomingFormData = await request.formData();
@@ -47,13 +47,13 @@ export async function POST(request: Request) {
       message:
         (typeof payload?.message === "string" && payload.message) ||
         rawBody ||
-        `Image upload failed (HTTP ${response.status}).`,
+        `فشل رفع الصورة (HTTP ${response.status}).`,
     }, { status: response.status });
   }
 
   if (!Array.isArray(payload?.image_urls)) {
     return NextResponse.json({
-      message: "Image upload succeeded, but the API did not return image URLs.",
+      message: "تم رفع الصور، لكن الخادم لم يرجع روابط الصور.",
       details: rawBody || null,
     }, { status: 502 });
   }

@@ -17,7 +17,7 @@ class Dashboard extends \Filament\Pages\Dashboard
 {
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedHome;
 
-    protected static ?string $navigationLabel = 'Dashboard';
+    protected static ?string $navigationLabel = 'لوحة التحكم';
 
     protected static ?int $navigationSort = -2;
 
@@ -26,14 +26,14 @@ class Dashboard extends \Filament\Pages\Dashboard
         $user = auth()->user();
 
         if ($user instanceof User && $user->isSales()) {
-            return 'Sales Dashboard';
+            return 'لوحة المبيعات';
         }
 
         if ($user instanceof User && $user->isSuperAdmin()) {
-            return 'Owner Dashboard';
+            return 'لوحة المالك';
         }
 
-        return 'Admin Dashboard';
+        return 'لوحة الإدارة';
     }
 
     public function getSubheading(): ?string
@@ -41,14 +41,14 @@ class Dashboard extends \Filament\Pages\Dashboard
         $user = auth()->user();
 
         if ($user instanceof User && $user->isSales()) {
-            return 'Track your assigned leads, open deals, and completed sales in one place.';
+            return 'تابع الاستفسارات المخصصة لك والصفقات المفتوحة والمبيعات المكتملة من مكان واحد.';
         }
 
         if ($user instanceof User && $user->isSuperAdmin()) {
-            return 'Monitor users, administrators, sales activity, and recent account changes from one place.';
+            return 'تابع المستخدمين والإداريين ونشاط المبيعات وآخر تغييرات الحسابات من مكان واحد.';
         }
 
-        return 'Monitor the pipeline, property inventory, and overall sales activity.';
+        return 'تابع مسار الصفقات ومخزون العقارات ونشاط المبيعات العام.';
     }
 
     public function getWidgets(): array

@@ -3,7 +3,7 @@
 export function SalesPrintButton() {
   return (
     <button type="button" onClick={() => window.print()} className="sales-pill-link print:hidden">
-      حفظ PDF
+      حفظ التقرير
     </button>
   );
 }

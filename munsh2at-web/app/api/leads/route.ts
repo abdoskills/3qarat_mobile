@@ -26,7 +26,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json(
       {
-        message: text || "The backend returned an unexpected response while creating the inquiry.",
+        message: text || "رجع الخادم استجابة غير متوقعة أثناء إنشاء الاستفسار.",
       },
       { status: response.status },
     );
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
       {
         message: error instanceof Error
           ? error.message
-          : "Could not reach the backend while creating the inquiry.",
+          : "تعذر الاتصال بالخادم أثناء إنشاء الاستفسار.",
       },
       { status: 502 },
     );

@@ -36,7 +36,7 @@ class StoreLeadRequest extends FormRequest
                 $property = Property::find($propertyId);
 
                 if ($property?->status === Property::STATUS_SOLD_OUT) {
-                    $validator->errors()->add('property_id', 'This property is already sold out.');
+                    $validator->errors()->add('property_id', 'هذا العقار مباع بالفعل.');
                 }
             },
         ];

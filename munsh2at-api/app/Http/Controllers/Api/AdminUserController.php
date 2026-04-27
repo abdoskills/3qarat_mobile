@@ -97,7 +97,7 @@ class AdminUserController extends Controller
     {
         $user = SalesWorkspaceToken::resolveUser($request->bearerToken());
 
-        abort_unless($user instanceof User && $user->isAdmin(), 403, 'Unauthorized admin workspace access.');
+        abort_unless($user instanceof User && $user->isAdmin(), 403, 'غير مصرح بدخول لوحة الإدارة.');
 
         return $user;
     }

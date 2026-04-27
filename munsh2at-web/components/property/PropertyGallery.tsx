@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { isOptimizerSafeImageUrl, PROPERTY_PLACEHOLDER_IMAGE } from "@/lib/image-url";
 
@@ -19,18 +19,12 @@ export function PropertyGallery({ title, images, status, isSoldOut }: PropertyGa
   }, [images]);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
-  const [mainImageLoaded, setMainImageLoaded] = useState(false);
 
   const activeImage = selectedImage && galleryImages.includes(selectedImage)
     ? selectedImage
     : galleryImages[0];
 
   const resolvedActiveImage = failedImages[activeImage] ? PROPERTY_PLACEHOLDER_IMAGE : activeImage;
-  const activeImageIsOptimizerSafe = isOptimizerSafeImageUrl(resolvedActiveImage);
-
-  useEffect(() => {
-    setMainImageLoaded(false);
-  }, [resolvedActiveImage]);
 
   function markImageAsFailed(image: string) {
     setFailedImages((current) => (current[image] ? current : { ...current, [image]: true }));
@@ -39,18 +33,11 @@ export function PropertyGallery({ title, images, status, isSoldOut }: PropertyGa
   return (
     <div className="glass-card overflow-hidden rounded-[1.75rem] sm:rounded-[2.5rem]">
       <div className="relative h-[16rem] sm:h-[22rem] md:h-[28rem] lg:h-[34rem]">
-        {!mainImageLoaded && <div className="image-loading-surface absolute inset-0" aria-hidden="true" />}
-        <Image
+        <MainGalleryImage
           key={resolvedActiveImage}
-          src={resolvedActiveImage}
-          alt={title}
-          fill
-          priority
-          unoptimized={!activeImageIsOptimizerSafe}
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 70vw"
-          onLoad={() => setMainImageLoaded(true)}
+          image={resolvedActiveImage}
+          title={title}
           onError={() => markImageAsFailed(activeImage)}
-          className={`object-cover transition duration-500 ${mainImageLoaded ? "opacity-100" : "opacity-0"}`}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[rgba(31,22,12,0.74)] via-transparent to-transparent" />
         <div className="absolute left-4 top-4 sm:left-6 sm:top-6">
@@ -97,5 +84,27 @@ export function PropertyGallery({ title, images, status, isSoldOut }: PropertyGa
         </div>
       )}
     </div>
+  );
+}
+
+function MainGalleryImage({ image, title, onError }: { image: string; title: string; onError: () => void }) {
+  const [mainImageLoaded, setMainImageLoaded] = useState(false);
+  const activeImageIsOptimizerSafe = isOptimizerSafeImageUrl(image);
+
+  return (
+    <>
+      {!mainImageLoaded && <div className="image-loading-surface absolute inset-0" aria-hidden="true" />}
+      <Image
+        src={image}
+        alt={title}
+        fill
+        priority
+        unoptimized={!activeImageIsOptimizerSafe}
+        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 70vw"
+        onLoad={() => setMainImageLoaded(true)}
+        onError={onError}
+        className={`object-cover transition duration-500 ${mainImageLoaded ? "opacity-100" : "opacity-0"}`}
+      />
+    </>
   );
 }
