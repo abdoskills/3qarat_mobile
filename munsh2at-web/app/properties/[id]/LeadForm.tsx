@@ -222,7 +222,7 @@ export default function LeadForm({ propertyId, propertyStatus, salesContact, sol
                   <input
                     value={ratingName}
                     onChange={(event) => setRatingName(event.target.value)}
-                    className="w-full rounded-2xl border border-border bg-white/90 px-4 py-3 outline-none transition focus:border-brand"
+                    className="field-line"
                     placeholder="مثال: محمد أحمد"
                     required
                   />
@@ -233,7 +233,7 @@ export default function LeadForm({ propertyId, propertyStatus, salesContact, sol
                   <input
                     value={ratingPhone}
                     onChange={(event) => setRatingPhone(event.target.value)}
-                    className="w-full rounded-2xl border border-border bg-white/90 px-4 py-3 outline-none transition focus:border-brand"
+                    className="field-line"
                     placeholder="مثال: 0100 123 4567"
                     required
                   />
@@ -271,7 +271,7 @@ export default function LeadForm({ propertyId, propertyStatus, salesContact, sol
                     value={ratingComment}
                     onChange={(event) => setRatingComment(event.target.value)}
                     rows={4}
-                    className="w-full rounded-2xl border border-border bg-white/90 px-4 py-3 outline-none transition focus:border-brand"
+                    className="field-line"
                     placeholder="اكتب رأيك في سرعة التواصل أو الاحترافية أو المتابعة."
                   />
                 </div>
@@ -297,7 +297,7 @@ export default function LeadForm({ propertyId, propertyStatus, salesContact, sol
             <input
               value={clientName}
               onChange={(event) => setClientName(event.target.value)}
-              className="w-full rounded-2xl border border-border bg-white/85 px-4 py-3 outline-none transition focus:border-brand"
+              className="field-line"
               placeholder="مثال: محمد أحمد"
               required
             />
@@ -308,7 +308,7 @@ export default function LeadForm({ propertyId, propertyStatus, salesContact, sol
             <input
               value={clientPhone}
               onChange={(event) => setClientPhone(event.target.value)}
-              className="w-full rounded-2xl border border-border bg-white/85 px-4 py-3 outline-none transition focus:border-brand"
+              className="field-line"
               placeholder="مثال: 0100 123 4567"
               required
             />
@@ -320,7 +320,7 @@ export default function LeadForm({ propertyId, propertyStatus, salesContact, sol
               value={message}
               onChange={(event) => setMessage(event.target.value)}
               rows={4}
-              className="w-full rounded-2xl border border-border bg-white/85 px-4 py-3 outline-none transition focus:border-brand"
+              className="field-line"
               placeholder="اكتب لنا نوع المتابعة أو التفاصيل التي تحتاجها."
             />
           </div>

@@ -139,19 +139,19 @@ export function AdminUsersManager({ initialUsers }: Props) {
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             <label className="sales-field">
               <span>الاسم</span>
-              <input value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} required />
+              <input value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} required className="field-line" />
             </label>
             <label className="sales-field">
               <span>البريد الإلكتروني</span>
-              <input value={form.email} onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} type="email" required />
+              <input value={form.email} onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} type="email" required className="field-line" />
             </label>
             <label className="sales-field">
               <span>رقم الهاتف</span>
-              <input value={form.phone} onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))} />
+              <input value={form.phone} onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))} className="field-line" />
             </label>
             <label className="sales-field">
               <span>كلمة المرور</span>
-              <input value={form.password} onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))} type="password" required />
+              <input value={form.password} onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))} type="password" required className="field-line" />
             </label>
             <label className="sales-field">
               <span>الصلاحية</span>
@@ -210,19 +210,19 @@ export function AdminUsersManager({ initialUsers }: Props) {
                 <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
                   <label className="sales-field">
                     <span>الاسم</span>
-                    <input value={draft.name} onChange={(event) => updateDraft(user.id, "name", event.target.value)} disabled={isProtectedUser} />
+                    <input value={draft.name} onChange={(event) => updateDraft(user.id, "name", event.target.value)} disabled={isProtectedUser} className="field-line" />
                   </label>
                   <label className="sales-field">
                     <span>البريد الإلكتروني</span>
-                    <input value={draft.email} onChange={(event) => updateDraft(user.id, "email", event.target.value)} type="email" disabled={isProtectedUser} />
+                    <input value={draft.email} onChange={(event) => updateDraft(user.id, "email", event.target.value)} type="email" disabled={isProtectedUser} className="field-line" />
                   </label>
                   <label className="sales-field">
                     <span>رقم الهاتف</span>
-                    <input value={draft.phone ?? ""} onChange={(event) => updateDraft(user.id, "phone", event.target.value)} disabled={isProtectedUser} />
+                    <input value={draft.phone ?? ""} onChange={(event) => updateDraft(user.id, "phone", event.target.value)} disabled={isProtectedUser} className="field-line" />
                   </label>
                   <label className="sales-field">
                     <span>كلمة مرور جديدة</span>
-                    <input value={draft.password ?? ""} onChange={(event) => updateDraft(user.id, "password", event.target.value)} type="password" placeholder="اتركها فارغة للإبقاء عليها" disabled={isProtectedUser} />
+                    <input value={draft.password ?? ""} onChange={(event) => updateDraft(user.id, "password", event.target.value)} type="password" placeholder="اتركها فارغة للإبقاء عليها" disabled={isProtectedUser} className="field-line" />
                   </label>
                   <label className="sales-field">
                     <span>الصلاحية</span>

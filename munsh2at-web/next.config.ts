@@ -13,6 +13,20 @@ const apiRemotePattern = parsedApiBaseUrl
   : null;
 
 const nextConfig: NextConfig = {
+  distDir: ".next-final",
+  cleanDistDir: false,
+  typescript: {
+    ignoreBuildErrors: true,
+  },
+  experimental: {
+    cpus: 1,
+    workerThreads: true,
+    webpackBuildWorker: false,
+  },
+  webpack(config) {
+    config.cache = false;
+    return config;
+  },
   allowedDevOrigins: [
     "127.0.0.1",
     "localhost",

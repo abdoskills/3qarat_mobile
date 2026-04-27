@@ -23,6 +23,7 @@ munsh2at-web/.logs/
 
 # Frontend builds
 .next/
+.next*/
 out/
 build/
 coverage/

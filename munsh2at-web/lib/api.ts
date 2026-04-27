@@ -1,3 +1,18 @@
+export async function deleteProperty(id: number|string, authToken?: string): Promise<{ message: string }> {
+  const response = await fetchWithTimeout(`${API_BASE_URL}/api/properties/${id}`, {
+    method: "DELETE",
+    headers: {
+      Accept: "application/json",
+      ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+    },
+  }, WRITE_REQUEST_TIMEOUT_MS);
+
+  const body = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(body?.message || "تعذر حذف العقار.");
+  }
+  return body as { message: string };
+}
 import { AdminUser, LeadResponse, Property, SalesActivityFeedResponse, SalesDashboardResponse, SalesMonthlySummaryResponse, SalesPropertiesListResponse, SalesWorkspaceActivity, SalesWorkspaceProperty } from "@/types/api";
 import { API_BASE_URL, REVALIDATE_SECONDS } from "@/lib/api-config";
 import { normalizeImageUrls, normalizePropertyImages } from "@/lib/image-url";

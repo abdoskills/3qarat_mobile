@@ -110,4 +110,14 @@ class PropertyController extends Controller
             Cache::forget(self::SHOW_CACHE_PREFIX.$propertyId);
         }
     }
+    /**
+     * Remove the specified property from storage.
+     */
+    public function destroy($id)
+    {
+        $property = Property::findOrFail($id);
+        $property->delete();
+        self::flushPropertyCache($id);
+        return response()->json(['message' => 'Property deleted successfully.']);
+    }
 }

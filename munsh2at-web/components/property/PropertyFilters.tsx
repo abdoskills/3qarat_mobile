@@ -21,7 +21,7 @@ export function PropertyFilters({
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           placeholder="ابحث باسم العقار أو الموقع"
-          className="w-full rounded-2xl border border-border bg-white/80 px-4 py-3 outline-none transition focus:border-brand"
+          className="field-line"
         />
       </div>
       <div>
@@ -29,7 +29,7 @@ export function PropertyFilters({
         <select
           value={status}
           onChange={(event) => onStatusChange(event.target.value)}
-          className="w-full rounded-2xl border border-border bg-white/80 px-4 py-3 outline-none transition focus:border-brand"
+          className="field-line"
         >
           <option value="all">كل العقارات</option>
           <option value="available">متاح</option>

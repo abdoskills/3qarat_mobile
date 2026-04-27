@@ -85,7 +85,7 @@ export default async function MonthlySalesReportPage({
                 type="month"
                 name="month"
                 defaultValue={report.period.month}
-                className="rounded-full border border-[rgba(31,41,55,0.08)] bg-[rgba(248,246,240,0.92)] px-4 py-3 text-sm font-semibold text-neutral-700"
+                className="field-line min-w-44 text-sm font-semibold text-neutral-700"
               />
               <button type="submit" className="sales-pill-link">
                 تحميل الشهر

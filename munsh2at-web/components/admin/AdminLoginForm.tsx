@@ -39,12 +39,12 @@ export function AdminLoginForm() {
     <form onSubmit={handleSubmit} className="space-y-5">
       <label className="sales-field">
         <span>البريد الإلكتروني</span>
-        <input value={email} onChange={(event) => setEmail(event.target.value)} type="email" required />
+        <input value={email} onChange={(event) => setEmail(event.target.value)} type="email" required className="field-line" />
       </label>
 
       <label className="sales-field">
         <span>كلمة المرور</span>
-        <input value={password} onChange={(event) => setPassword(event.target.value)} type="password" required />
+        <input value={password} onChange={(event) => setPassword(event.target.value)} type="password" required className="field-line" />
       </label>
 
       {error && <p className="rounded-[1.25rem] border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">{error}</p>}
