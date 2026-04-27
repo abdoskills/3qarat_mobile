@@ -7,8 +7,6 @@ const navItems = [
   { href: "/", label: "الرئيسية" },
   { href: "/properties", label: "العقارات" },
   { href: "/account/profile", label: "حسابي" },
-  { href: "/sales", label: "المبيعات" },
-  { href: "/admin", label: "الإدارة" },
   { href: "/about", label: "من نحن" },
   { href: "/contact", label: "تواصل معنا" },
 ];
