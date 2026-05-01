@@ -12,6 +12,12 @@ auth.json
 # Dependencies
 node_modules/
 vendor/
+**/.dart_tool/
+**/.packages
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.pub-cache/
+**/build/
 
 # Logs and runtime output
 *.log
@@ -30,6 +36,17 @@ coverage/
 .vercel/
 *.tsbuildinfo
 next-env.d.ts
+
+# Flutter/Android/iOS generated
+**/android/.gradle/
+**/android/local.properties
+**/android/**/GeneratedPluginRegistrant.*
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/ephemeral/
+**/ios/Pods/
+**/ios/.symlinks/
 
 # Laravel backend local/build artifacts
 .phpunit.result.cache

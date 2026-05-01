@@ -256,3 +256,4 @@ class Lead extends Model
         ]);
     }
 }
+
