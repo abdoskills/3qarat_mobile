@@ -23,6 +23,8 @@ class StoreSalesPropertyRequest extends FormRequest
             'garage' => ['nullable', 'integer', 'min:0'],
             'description' => ['nullable', 'string', 'max:2000'],
             'sales_id' => ['nullable', 'integer', 'exists:users,id'],
+            'broker_id' => ['nullable', 'integer', 'exists:brokers,id'],
+            'broker_name' => ['nullable', 'string', 'max:255'],
             'image_urls' => ['nullable', 'array'],
             'image_urls.*' => ['nullable', 'string', 'max:1000'],
         ];

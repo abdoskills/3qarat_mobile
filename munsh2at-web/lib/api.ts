@@ -323,6 +323,8 @@ export async function createSalesProperty(payload: {
   bedrooms?: number;
   bathrooms?: number;
   garage?: number;
+  broker_name?: string;
+  broker_id?: number;
   description?: string;
   image_urls?: string[];
 }): Promise<{ message: string }> {

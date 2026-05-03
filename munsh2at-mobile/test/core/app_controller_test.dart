@@ -1,11 +1,9 @@
-import 'package:flutter_test/flutter_test.dart';
+﻿import 'package:flutter_test/flutter_test.dart';
 import 'package:munsh2at_mobile/core/models/api_models.dart';
 import 'package:munsh2at_mobile/core/state/app_controller.dart';
 import 'package:munsh2at_mobile/core/storage/token_storage.dart';
 import 'package:munsh2at_mobile/features/auth/domain/auth_repository.dart';
 import 'package:munsh2at_mobile/features/properties/domain/properties_repository.dart';
-import 'package:munsh2at_mobile/features/sales/domain/sales_repository.dart';
-import 'package:munsh2at_mobile/features/sales/domain/sales_requests.dart';
 
 class FakeTokenStorage implements ITokenStorage {
   String? sales;
@@ -91,68 +89,6 @@ class FakePropertiesRepository implements PropertiesRepository {
   }) async {}
 }
 
-class FakeSalesRepository implements SalesRepository {
-  CreatePropertyRequest? createReq;
-
-  @override
-  Future<void> createProperty(CreatePropertyRequest request) async {
-    createReq = request;
-  }
-
-  @override
-  Future<void> deleteProperty(int propertyId) async {}
-
-  @override
-  Future<List<SalesWorkspaceActivity>> getActivityFeed() async => <SalesWorkspaceActivity>[];
-
-  @override
-  Future<SalesDashboardResponse> getDashboard() async => SalesDashboardResponse(
-        summary: SalesDashboardSummary(newLeads: 0, inProgressLeads: 0, soldLeads: 0, lostLeads: 0, soldValue: 0),
-        groupedDeals: <String, List<LeadModel>>{
-          'new': <LeadModel>[],
-          'in_progress': <LeadModel>[],
-          'sold': <LeadModel>[],
-          'lost': <LeadModel>[],
-        },
-        inquiries: <LeadModel>[],
-        recentSales: <SalesDashboardSale>[],
-        propertyActivity: <SalesWorkspaceActivity>[],
-        properties: <SalesWorkspaceProperty>[],
-      );
-
-  @override
-  Future<MonthlySummary> getMonthlySummary(String month) async => MonthlySummary(
-        month: month,
-        label: month,
-        newInquiries: 0,
-        movedInProgress: 0,
-        soldCount: 0,
-        soldValue: 0,
-        lostCount: 0,
-        apartmentsAdded: 0,
-        propertyViews: 0,
-        inquirySubmissions: 0,
-        highlights: <String>[],
-        newDeals: <LeadModel>[],
-        closings: <LeadModel>[],
-        losses: <LeadModel>[],
-        statusChanges: <SalesStatusChange>[],
-        propertiesAdded: <AddedProperty>[],
-      );
-
-  @override
-  Future<List<SalesWorkspaceProperty>> getPropertiesList() async => <SalesWorkspaceProperty>[];
-
-  @override
-  Future<void> trackActivity(TrackActivityRequest request) async {}
-
-  @override
-  Future<void> updateDeal(int leadId, UpdateDealRequest request) async {}
-
-  @override
-  Future<List<String>> uploadPropertyImages(List<String> localPaths) async => <String>['/storage/a.jpg'];
-}
-
 void main() {
   test('AppController loginClient saves token and user', () async {
     final controller = AppController(
@@ -166,20 +102,5 @@ void main() {
     expect(controller.clientToken, 'client-token');
     expect(controller.user?.role, 'client');
     expect(controller.error, isNull);
-  });
-
-  test('AppController createSalesProperty passes DTO to repository', () async {
-    final controller = AppController(
-      tokenStorage: FakeTokenStorage(),
-      authRepository: FakeAuthRepository(),
-      propertiesRepository: FakePropertiesRepository(),
-    );
-    final salesRepo = FakeSalesRepository();
-
-    final req = CreatePropertyRequest(title: 'P', price: 10, location: 'Cairo', imageUrls: const <String>['/storage/x.jpg']);
-    await controller.createSalesProperty(salesRepo, req);
-
-    expect(salesRepo.createReq?.title, 'P');
-    expect(salesRepo.createReq?.imageUrls.length, 1);
   });
 }

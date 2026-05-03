@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Properties\Schemas;
 
+use App\Models\Broker;
 use App\Models\Property;
 use App\Models\User;
 use Filament\Forms\Components\Repeater;
@@ -17,42 +18,42 @@ class PropertyForm
         return $schema
             ->components([
                 TextInput::make('title')
-                    ->label('عنوان العقار')
+                    ->label('????? ??????')
                     ->required()
                     ->maxLength(255),
                 TextInput::make('price')
-                    ->label('السعر')
+                    ->label('?????')
                     ->numeric()
-                    ->suffix('جنيه')
+                    ->suffix('????')
                     ->required(),
                 TextInput::make('location')
-                    ->label('الموقع')
+                    ->label('??????')
                     ->maxLength(255),
                 TextInput::make('area')
-                    ->label('المساحة')
+                    ->label('???????')
                     ->maxLength(255),
                 TextInput::make('bedrooms')
-                    ->label('غرف النوم')
+                    ->label('??? ?????')
                     ->numeric()
                     ->minValue(0),
                 TextInput::make('bathrooms')
-                    ->label('الحمامات')
+                    ->label('????????')
                     ->numeric()
                     ->minValue(0),
                 TextInput::make('garage')
-                    ->label('الجراج')
+                    ->label('??????')
                     ->numeric()
                     ->minValue(0),
                 Select::make('status')
-                    ->label('الحالة')
+                    ->label('??????')
                     ->options([
-                        Property::STATUS_AVAILABLE => 'متاح',
-                        Property::STATUS_SOLD_OUT => 'مباع',
+                        Property::STATUS_AVAILABLE => '????',
+                        Property::STATUS_SOLD_OUT => '????',
                     ])
                     ->default(Property::STATUS_AVAILABLE)
                     ->required(),
                 Select::make('sales_id')
-                    ->label('مسؤول المبيعات')
+                    ->label('????? ????????')
                     ->relationship(
                         name: 'sales',
                         titleAttribute: 'name',
@@ -60,21 +61,34 @@ class PropertyForm
                     )
                     ->searchable()
                     ->disabled(fn () => auth()->user() instanceof User && auth()->user()->isSales())
-                    ->placeholder('اختر مسؤول المبيعات'),
+                    ->placeholder('???? ????? ????????'),
+                Select::make('broker_id')
+                    ->label('???????')
+                    ->relationship(name: 'broker', titleAttribute: 'name')
+                    ->searchable()
+                    ->preload()
+                    ->createOptionForm([
+                        TextInput::make('name')
+                            ->label('??? ???????')
+                            ->required()
+                            ->maxLength(255)
+                            ->unique(Broker::class, 'name'),
+                    ])
+                    ->required(),
                 Textarea::make('description')
-                    ->label('الوصف')
+                    ->label('?????')
                     ->rows(5)
                     ->columnSpanFull(),
                 Repeater::make('images')
-                    ->label('الصور')
+                    ->label('?????')
                     ->relationship()
                     ->schema([
                         TextInput::make('image_path')
-                            ->label('رابط الصورة')
+                            ->label('???? ??????')
                             ->url()
                             ->required(),
                         TextInput::make('sort_order')
-                            ->label('ترتيب الصورة')
+                            ->label('????? ??????')
                             ->numeric()
                             ->default(0)
                             ->required(),

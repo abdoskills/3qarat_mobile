@@ -142,6 +142,7 @@ export type SalesWorkspaceProperty = {
   location: string | null;
   status: string;
   sales_name: string | null;
+  broker_name?: string | null;
   created_at: string | null;
 };
 

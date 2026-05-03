@@ -37,7 +37,10 @@ function formatCurrency(value: number) {
 
 export default async function SalesPropertiesPage() {
   const cookieStore = await cookies();
-  const token = cookieStore.get("sales_workspace_token")?.value ?? cookieStore.get("admin_workspace_token")?.value;
+  const salesToken = cookieStore.get("sales_workspace_token")?.value;
+  const adminToken = cookieStore.get("admin_workspace_token")?.value;
+  const token = salesToken ?? adminToken;
+  const isAdminView = Boolean(adminToken && !salesToken);
   let properties;
 
   try {
@@ -63,6 +66,7 @@ export default async function SalesPropertiesPage() {
       <PropertyListClient
         properties={properties}
         token={token ?? ""}
+        isAdminView={isAdminView}
         formatCurrency={formatCurrency}
         formatDate={formatDate}
         statusLabels={statusLabels}

@@ -24,36 +24,44 @@ class PropertiesTable
                     'price',
                     'status',
                     'sales_id',
+                    'broker_id',
                     'location',
                 ])
                 ->with([
                     'sales:id,name',
+                    'broker:id,name',
                 ]))
             ->columns([
-                TextColumn::make('title')->label('العقار')->sortable()->searchable(),
+                TextColumn::make('title')->label('??????')->sortable()->searchable(),
+                TextColumn::make('broker.name')->label('???????')->searchable(),
                 TextColumn::make('price')
-                    ->label('السعر')
-                    ->formatStateUsing(fn ($state): string => $state !== null ? number_format((float) $state, 2).' جنيه' : '-')
+                    ->label('?????')
+                    ->formatStateUsing(fn ($state): string => $state !== null ? number_format((float) $state, 2).' ????' : '-')
                     ->sortable(),
                 BadgeColumn::make('status')
-                    ->label('الحالة')
+                    ->label('??????')
                     ->formatStateUsing(fn (string $state): string => [
-                        Property::STATUS_AVAILABLE => 'متاح',
-                        Property::STATUS_SOLD_OUT => 'مباع',
+                        Property::STATUS_AVAILABLE => '????',
+                        Property::STATUS_SOLD_OUT => '????',
                     ][$state] ?? $state)
                     ->colors([
                         'success' => Property::STATUS_AVAILABLE,
                         'danger' => Property::STATUS_SOLD_OUT,
                     ]),
-                TextColumn::make('sales.name')->label('مسؤول المبيعات'),
-                TextColumn::make('location')->label('الموقع')->toggleable(),
+                TextColumn::make('sales.name')->label('????? ????????'),
+                TextColumn::make('location')->label('??????')->toggleable(),
             ])
             ->filters([
                 SelectFilter::make('status')
                     ->options([
-                        Property::STATUS_AVAILABLE => 'متاح',
-                        Property::STATUS_SOLD_OUT => 'مباع',
+                        Property::STATUS_AVAILABLE => '????',
+                        Property::STATUS_SOLD_OUT => '????',
                     ]),
+                SelectFilter::make('broker_id')
+                    ->label('???????')
+                    ->relationship('broker', 'name')
+                    ->searchable()
+                    ->preload(),
             ])
             ->recordActions([
                 EditAction::make(),

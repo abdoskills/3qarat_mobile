@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 class ContactScreen extends StatelessWidget {
   const ContactScreen({super.key});
@@ -10,23 +10,21 @@ class ContactScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: const [
-          Text('تواصل معنا', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-          SizedBox(height: 12),
-          Text('يسعدنا التواصل معك لأي استفسار عن العقارات أو المبيعات أو خدمات المنصة. فريقنا جاهز لمساعدتك.'),
-          SizedBox(height: 16),
           Card(
             child: Padding(
               padding: EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('العنوان', style: TextStyle(fontWeight: FontWeight.bold)),
+                  Text('فريق المبيعات', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+                  SizedBox(height: 10),
+                  Text('العنوان', style: TextStyle(fontWeight: FontWeight.w700)),
                   Text('القاهرة، جمهورية مصر العربية'),
                   SizedBox(height: 10),
-                  Text('الهاتف', style: TextStyle(fontWeight: FontWeight.bold)),
+                  Text('الهاتف', style: TextStyle(fontWeight: FontWeight.w700)),
                   Text('+20 111 111 1111'),
                   SizedBox(height: 10),
-                  Text('البريد الإلكتروني', style: TextStyle(fontWeight: FontWeight.bold)),
+                  Text('البريد الإلكتروني', style: TextStyle(fontWeight: FontWeight.w700)),
                   Text('sales@munsh2at.com'),
                 ],
               ),

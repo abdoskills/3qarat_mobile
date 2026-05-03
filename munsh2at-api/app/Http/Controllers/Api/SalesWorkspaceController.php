@@ -7,6 +7,7 @@ use App\Http\Requests\StoreSalesPropertyRequest;
 use App\Http\Requests\TrackPropertyActivityRequest;
 use App\Http\Requests\UpdateSalesDealRequest;
 use App\Http\Resources\PropertyResource;
+use App\Models\Broker;
 use App\Models\Lead;
 use App\Models\LeadAudit;
 use App\Models\Property;
@@ -87,9 +88,10 @@ class SalesWorkspaceController extends Controller
                         'location',
                         'status',
                         'sales_id',
+                        'broker_id',
                         'created_at',
                     ]))
-                    ->with(['sales:id,name'])
+                    ->with(['sales:id,name', 'broker:id,name'])
                     ->latest()
                     ->limit(8)
                     ->get();
@@ -182,6 +184,7 @@ class SalesWorkspaceController extends Controller
                             'location' => $property->location,
                             'status' => $property->status,
                             'sales_name' => $property->sales?->name,
+                            'broker_name' => $property->broker?->name,
                             'created_at' => $property->created_at?->toISOString(),
                         ])
                         ->all(),
@@ -313,9 +316,10 @@ class SalesWorkspaceController extends Controller
                 'location',
                 'status',
                 'sales_id',
+                'broker_id',
                 'created_at',
             ]))
-            ->with(['sales:id,name'])
+            ->with(['sales:id,name', 'broker:id,name'])
             ->whereBetween('created_at', [$start, $end])
             ->latest()
             ->get();
@@ -393,6 +397,7 @@ class SalesWorkspaceController extends Controller
                     'location' => $property->location,
                     'price' => (float) $property->price,
                     'sales_name' => $property->sales?->name,
+                    'broker_name' => $property->broker?->name,
                     'created_at' => $property->created_at?->toISOString(),
                 ])
                 ->values()
@@ -416,9 +421,10 @@ class SalesWorkspaceController extends Controller
                         'location',
                         'status',
                         'sales_id',
+                        'broker_id',
                         'created_at',
                     ]))
-                    ->with(['sales:id,name'])
+                    ->with(['sales:id,name', 'broker:id,name'])
                     ->latest()
                     ->get()
                     ->map(fn (Property $property): array => [
@@ -428,6 +434,7 @@ class SalesWorkspaceController extends Controller
                         'location' => $property->location,
                         'status' => $property->status,
                         'sales_name' => $property->sales?->name,
+                        'broker_name' => $property->broker?->name,
                         'created_at' => $property->created_at?->toISOString(),
                     ])
                     ->values()
@@ -481,6 +488,19 @@ class SalesWorkspaceController extends Controller
         $this->authorizeStaff($request);
 
         $validated = $request->validated();
+        $brokerId = $validated['broker_id'] ?? null;
+
+        if ($brokerId === null) {
+            $brokerName = trim((string) ($validated['broker_name'] ?? ''));
+
+            if ($brokerName !== '') {
+                $broker = Broker::firstOrCreate([
+                    'name' => $brokerName,
+                ]);
+
+                $brokerId = $broker->id;
+            }
+        }
 
         $property = Property::create([
             'title' => $validated['title'],
@@ -493,6 +513,7 @@ class SalesWorkspaceController extends Controller
             'description' => $validated['description'] ?? null,
             'status' => Property::STATUS_AVAILABLE,
             'sales_id' => $validated['sales_id'] ?? null,
+            'broker_id' => $brokerId,
         ]);
 
         collect($validated['image_urls'] ?? [])
@@ -506,7 +527,7 @@ class SalesWorkspaceController extends Controller
                 ]);
             });
 
-        $property->load(['images', 'sales']);
+        $property->load(['images', 'sales', 'broker']);
         PropertyController::flushPropertyCache($property->id);
         self::flushDashboardCache();
 

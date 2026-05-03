@@ -1,7 +1,10 @@
 ﻿import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/state/app_controller.dart';
+import '../../../core/ui/smooth_page_route.dart';
+import '../../../core/widgets/pulse_skeleton.dart';
 import '../../public/presentation/inquiry_success_screen.dart';
 import 'widgets/inquiry_form.dart';
 import 'widgets/property_summary_card.dart';
@@ -81,13 +84,33 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
       _name.clear();
       _phone.clear();
       _note.clear();
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => InquirySuccessScreen(propertyId: propertyId)),
-      );
+      Navigator.push(context, buildSmoothRoute(InquirySuccessScreen(propertyId: propertyId)));
     } else {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(app.error!)));
     }
+  }
+
+  Widget _buildRatingStars() {
+    return Row(
+      children: List.generate(5, (index) {
+        final value = index + 1;
+        final selected = _rating >= value;
+        return IconButton(
+          onPressed: () => setState(() => _rating = value),
+          icon: Icon(
+            selected ? Icons.star_rounded : Icons.star_border_rounded,
+            color: selected ? const Color(0xFFF59E0B) : const Color(0xFF94A3B8),
+            size: 32,
+          ),
+          tooltip: '$value',
+        );
+      }),
+    );
+  }
+
+  String _starText(int? rating) {
+    final value = (rating ?? 0).clamp(0, 5).toInt();
+    return '${'★' * value}${'☆' * (5 - value)}';
   }
 
   @override
@@ -97,84 +120,129 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('تفاصيل العقار')),
-      body: Builder(
-        builder: (context) {
-          if (app.busy && p == null) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (app.error != null && p == null) {
-            return Center(child: Text(app.error!, style: const TextStyle(color: Colors.red)));
-          }
-          if (p == null) {
-            return const Center(child: Text('العقار غير موجود.'));
-          }
-
-          final isSoldOut = p.status == 'sold_out';
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              PropertySummaryCard(property: p),
-              const Divider(),
-              if (!isSoldOut)
-                InquiryForm(
-                  nameController: _name,
-                  phoneController: _phone,
-                  noteController: _note,
-                  busy: app.busy,
-                  onSubmit: () => _submitInquiry(app, p.id),
-                ),
-              if (isSoldOut) ...[
-                const Text('العقار مباع، يمكنك فقط إرسال تقييم المشتري.'),
-                if (p.salesContact != null) ...[
-                  const SizedBox(height: 8),
-                  Card(
-                    child: ListTile(
-                      title: Text('مسؤول المبيعات: ${p.salesContact!.name}'),
-                      subtitle: Text('${p.salesContact!.phone ?? 'لا يوجد هاتف'}\n${p.salesContact!.email ?? ''}'),
-                    ),
-                  ),
-                ],
-                if (p.soldFeedback != null) ...[
-                  const SizedBox(height: 8),
-                  Card(
-                    child: ListTile(
-                      title: Text('تقييم المشتري: ${p.soldFeedback!.rating ?? '-'} / 5'),
-                      subtitle: Text('${p.soldFeedback!.buyerName}\n${p.soldFeedback!.comment ?? 'بدون تعليق'}'),
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 8),
-                TextField(controller: _ratingName, decoration: const InputDecoration(labelText: 'الاسم الكامل')),
-                TextField(controller: _ratingPhone, decoration: const InputDecoration(labelText: 'رقم الهاتف')),
-                const SizedBox(height: 8),
-                DropdownButtonFormField<int>(
-                  initialValue: _rating == 0 ? null : _rating,
-                  decoration: const InputDecoration(labelText: 'التقييم'),
-                  items: const [
-                    DropdownMenuItem(value: 1, child: Text('1')),
-                    DropdownMenuItem(value: 2, child: Text('2')),
-                    DropdownMenuItem(value: 3, child: Text('3')),
-                    DropdownMenuItem(value: 4, child: Text('4')),
-                    DropdownMenuItem(value: 5, child: Text('5')),
-                  ],
-                  onChanged: (value) => setState(() => _rating = value ?? 0),
-                ),
-                TextField(
-                  controller: _ratingComment,
-                  minLines: 2,
-                  maxLines: 4,
-                  decoration: const InputDecoration(labelText: 'تعليق (اختياري)'),
-                ),
-                const SizedBox(height: 8),
-                ElevatedButton(
-                  onPressed: app.busy ? null : () => _submitSoldFeedback(app, p.id),
-                  child: const Text('إرسال التقييم'),
-                ),
-              ],
-            ],
-          );
-        },
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 260),
+        child: _buildBody(app, p),
       ),
+    );
+  }
+
+  Widget _buildBody(AppController app, dynamic p) {
+    if (app.busy && p == null) {
+      return ListView(
+        key: const ValueKey('loading'),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        children: const [
+          Card(child: Padding(padding: EdgeInsets.all(14), child: PulseSkeleton(height: 220))),
+          SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: EdgeInsets.all(14),
+              child: Column(
+                children: [
+                  PulseSkeleton(height: 48),
+                  SizedBox(height: 10),
+                  PulseSkeleton(height: 48),
+                  SizedBox(height: 10),
+                  PulseSkeleton(height: 84),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+    if (app.error != null && p == null) {
+      return Center(key: const ValueKey('error'), child: Text(app.error!, style: const TextStyle(color: Colors.red)));
+    }
+    if (p == null) {
+      return const Center(key: ValueKey('missing'), child: Text('العقار غير موجود.'));
+    }
+
+    final isSoldOut = p.status == 'sold_out';
+    return ListView(
+      key: const ValueKey('content'),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      children: [
+        PropertySummaryCard(property: p),
+        const SizedBox(height: 12),
+        if (!isSoldOut)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('إرسال استفسار', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 10),
+                  InquiryForm(
+                    nameController: _name,
+                    phoneController: _phone,
+                    noteController: _note,
+                    busy: app.busy,
+                    onSubmit: () => _submitInquiry(app, p.id),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        if (isSoldOut) ...[
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(14),
+              child: Text('العقار مباع حالياً، يمكنك إرسال تقييم المشتري فقط.', style: TextStyle(fontWeight: FontWeight.w700)),
+            ),
+          ),
+          const SizedBox(height: 10),
+          if (p.salesContact != null)
+            Card(
+              child: ListTile(
+                title: Text('مسؤول المبيعات: ${p.salesContact!.name}'),
+                subtitle: Text('${p.salesContact!.phone ?? 'لا يوجد هاتف'}\n${p.salesContact!.email ?? ''}'),
+              ),
+            ),
+          if (p.soldFeedback != null) ...[
+            const SizedBox(height: 10),
+            Card(
+              child: ListTile(
+                title: Text('تقييم المشتري: ${_starText(p.soldFeedback!.rating)}'),
+                subtitle: Text('${p.soldFeedback!.buyerName}\n${p.soldFeedback!.comment ?? 'بدون تعليق'}'),
+              ),
+            ),
+          ],
+          const SizedBox(height: 10),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('أرسل تقييمك', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 10),
+                  TextField(controller: _ratingName, decoration: const InputDecoration(labelText: 'الاسم الكامل')),
+                  const SizedBox(height: 10),
+                  TextField(controller: _ratingPhone, decoration: const InputDecoration(labelText: 'رقم الهاتف')),
+                  const SizedBox(height: 10),
+                  const Text('التقييم'),
+                  _buildRatingStars(),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _ratingComment,
+                    minLines: 2,
+                    maxLines: 4,
+                    decoration: const InputDecoration(labelText: 'تعليق (اختياري)'),
+                  ),
+                  const SizedBox(height: 12),
+                  ElevatedButton(
+                    onPressed: app.busy ? null : () { HapticFeedback.lightImpact(); _submitSoldFeedback(app, p.id); },
+                    child: const Text('إرسال التقييم'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

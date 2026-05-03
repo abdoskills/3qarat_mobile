@@ -1,8 +1,8 @@
 class AppEnv {
   // Replace with your Laravel API host.
-  // Example: http://10.0.2.2:8000 for Android emulator.
+  // Use your machine LAN IP when running on a physical phone.
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8000',
+    defaultValue: 'http://192.168.1.3:8000',
   );
 }

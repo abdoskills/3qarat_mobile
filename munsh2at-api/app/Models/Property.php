@@ -44,6 +44,11 @@ class Property extends Model
         return $this->belongsTo(User::class, 'sales_id');
     }
 
+    public function broker(): BelongsTo
+    {
+        return $this->belongsTo(Broker::class);
+    }
+
     public function leads(): HasMany
     {
         return $this->hasMany(Lead::class);

@@ -1,5 +1,9 @@
 ﻿import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
+import '../../../core/state/app_controller.dart';
+import '../../../core/ui/smooth_page_route.dart';
 import '../../auth/presentation/login_screen.dart';
 import '../../properties/presentation/properties_screen.dart';
 import 'about_screen.dart';
@@ -19,8 +23,12 @@ class _RootNavScreenState extends State<RootNavScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isAuthenticated = context.watch<AppController>().isAuthenticated;
     final pages = <Widget>[
-      const HomeScreen(),
+      HomeScreen(
+        onExplorePressed: () => setState(() => _index = 1),
+        onContactPressed: () => setState(() => _index = 3),
+      ),
       const PropertiesScreen(),
       const AboutScreen(),
       const ContactScreen(),
@@ -28,10 +36,15 @@ class _RootNavScreenState extends State<RootNavScreen> {
     ];
 
     return Scaffold(
-      body: IndexedStack(index: _index, children: pages),
+      body: SafeArea(child: IndexedStack(index: _index, children: pages)),
       bottomNavigationBar: NavigationBar(
+        height: 74,
         selectedIndex: _index,
-        onDestinationSelected: (value) => setState(() => _index = value),
+        onDestinationSelected: (value) {
+          HapticFeedback.selectionClick();
+          setState(() => _index = value);
+        },
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'الرئيسية'),
           NavigationDestination(icon: Icon(Icons.apartment_outlined), selectedIcon: Icon(Icons.apartment), label: 'العقارات'),
@@ -40,11 +53,12 @@ class _RootNavScreenState extends State<RootNavScreen> {
           NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'الحساب'),
         ],
       ),
-      floatingActionButton: _index == 4
+      floatingActionButton: _index == 4 || isAuthenticated
           ? null
           : FloatingActionButton.extended(
               onPressed: () {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const LoginScreen()));
+                HapticFeedback.lightImpact();
+                Navigator.push(context, buildSmoothRoute(const LoginScreen()));
               },
               icon: const Icon(Icons.login),
               label: const Text('تسجيل الدخول'),

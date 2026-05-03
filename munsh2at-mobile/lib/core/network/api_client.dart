@@ -1,4 +1,4 @@
-import 'package:dio/dio.dart';
+﻿import 'package:dio/dio.dart';
 
 import '../config/app_env.dart';
 import 'api_exception.dart';
@@ -10,8 +10,8 @@ class ApiClient {
       : _dio = Dio(
           BaseOptions(
             baseUrl: AppEnv.baseUrl,
-            connectTimeout: const Duration(seconds: 20),
-            receiveTimeout: const Duration(seconds: 30),
+            connectTimeout: const Duration(seconds: 8),
+            receiveTimeout: const Duration(seconds: 20),
             headers: {
               'Accept': 'application/json',
               if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
@@ -24,6 +24,24 @@ class ApiClient {
           final response = error.response;
           final status = response?.statusCode;
           final data = response?.data;
+
+          if (error.type == DioExceptionType.connectionTimeout ||
+              error.type == DioExceptionType.receiveTimeout ||
+              error.type == DioExceptionType.sendTimeout ||
+              error.type == DioExceptionType.connectionError) {
+            handler.reject(
+              DioException(
+                requestOptions: error.requestOptions,
+                error: ApiException(
+                  'انتهت مهلة الاتصال بالخادم. تأكد من تشغيل الـ backend وضبط API_BASE_URL بشكل صحيح.',
+                  statusCode: 0,
+                ),
+                response: response,
+              ),
+            );
+            return;
+          }
+
           final message = (data is Map<String, dynamic> && data['message'] is String)
               ? data['message'] as String
               : 'Request failed';

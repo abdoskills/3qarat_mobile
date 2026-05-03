@@ -15,42 +15,51 @@ export function SalesLoginForm() {
     setLoading(true);
     setError(null);
 
-    const response = await fetch("/api/sales/session", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ email, password }),
-    });
+    try {
+      const response = await fetch("/api/sales/session", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+      });
 
-    const body = await response.json().catch(() => null);
+      const body = await response.json().catch(() => null);
 
-    if (!response.ok) {
-      setError(body?.message ?? "فشل تسجيل الدخول.");
+      if (!response.ok) {
+        const validationError = body?.errors
+          ? Object.values(body.errors).flat().find((value) => typeof value === "string")
+          : null;
+
+        setError((validationError as string | null) ?? body?.message ?? "Login failed. Please check your email and password.");
+        return;
+      }
+
+      router.push("/sales");
+      router.refresh();
+    } catch {
+      setError("Unable to reach the server. Please try again.");
+    } finally {
       setLoading(false);
-      return;
     }
-
-    router.push("/sales");
-    router.refresh();
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       <label className="sales-field">
-        <span>البريد الإلكتروني</span>
+        <span>Email</span>
         <input value={email} onChange={(event) => setEmail(event.target.value)} type="email" required className="field-line" />
       </label>
 
       <label className="sales-field">
-        <span>كلمة المرور</span>
+        <span>Password</span>
         <input value={password} onChange={(event) => setPassword(event.target.value)} type="password" required className="field-line" />
       </label>
 
       {error && <p className="rounded-[1.25rem] border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">{error}</p>}
 
       <button type="submit" disabled={loading} className="sales-primary-button w-full disabled:cursor-not-allowed disabled:opacity-60">
-        {loading ? "جاري التحقق..." : "دخول لوحة المبيعات"}
+        {loading ? "Checking..." : "Sales Login"}
       </button>
     </form>
   );

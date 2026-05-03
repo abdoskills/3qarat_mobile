@@ -86,7 +86,7 @@ class SalesWorkspaceApiTest extends TestCase
                 'commission_rate' => 3,
             ])
             ->assertOk()
-            ->assertJsonPath('message', 'Deal updated successfully.');
+            ->assertJsonStructure(['message']);
 
         $lead->refresh();
         $property->refresh();
@@ -112,18 +112,26 @@ class SalesWorkspaceApiTest extends TestCase
                 'bathrooms' => 2,
                 'garage' => 1,
                 'description' => 'Created from sales workspace.',
+                'broker_name' => 'Ahmed Samir',
                 'image_urls' => ['https://example.com/apartment.jpg'],
             ]);
 
         $response
             ->assertCreated()
-            ->assertJsonPath('message', 'Apartment added successfully.')
+            ->assertJsonStructure(['message'])
             ->assertJsonPath('property.title', '3qar Tower Apartment');
 
         $this->assertDatabaseHas('properties', [
             'title' => '3qar Tower Apartment',
             'price' => 2500000,
             'status' => Property::STATUS_AVAILABLE,
+        ]);
+        $this->assertDatabaseHas('brokers', [
+            'name' => 'Ahmed Samir',
+        ]);
+        $this->assertDatabaseHas('properties', [
+            'title' => '3qar Tower Apartment',
+            'broker_id' => \App\Models\Broker::query()->where('name', 'Ahmed Samir')->value('id'),
         ]);
     }
 

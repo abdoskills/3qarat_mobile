@@ -14,6 +14,7 @@ const initialState = {
   bedrooms: "",
   bathrooms: "",
   garage: "",
+  broker_name: "",
   description: "",
 };
 
@@ -28,6 +29,7 @@ type SalesPropertyFormProps = {
 };
 
 export function SalesPropertyForm({ workspaceBase = "/sales" }: SalesPropertyFormProps) {
+  const isAdminMode = workspaceBase === "/admin";
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [form, setForm] = useState(initialState);
@@ -66,6 +68,7 @@ export function SalesPropertyForm({ workspaceBase = "/sales" }: SalesPropertyFor
         bedrooms: form.bedrooms ? Number(form.bedrooms) : undefined,
         bathrooms: form.bathrooms ? Number(form.bathrooms) : undefined,
         garage: form.garage ? Number(form.garage) : undefined,
+        broker_name: isAdminMode ? form.broker_name.trim() || undefined : undefined,
         description: form.description || undefined,
         image_urls: imageUrls,
       });
@@ -200,6 +203,12 @@ export function SalesPropertyForm({ workspaceBase = "/sales" }: SalesPropertyFor
           <span>الجراج</span>
           <input value={form.garage} onChange={(event) => updateField("garage", event.target.value)} type="number" min="0" />
         </label>
+        {isAdminMode && (
+          <label className="sales-field">
+            <span>Broker Name</span>
+            <input value={form.broker_name} onChange={(event) => updateField("broker_name", event.target.value)} required />
+          </label>
+        )}
       </div>
 
       <label className="sales-field">
